@@ -23,7 +23,7 @@
     .ex-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #343434}
     .ex-item:last-child{border:0}
     .muted{color:var(--muted);font-size:13px}
-    .msg{margin-top:10px;font-size:14px;color:var(--yellow)}
+    .msg{margin-top:10px;font-size:14px;color:var(--yellow);word-break:break-word}
     .hidden{display:none!important}
   </style>
 </head>
@@ -75,8 +75,8 @@
         <input id="nomeEx" required placeholder="Ex.: Agachamento com barra">
         <div class="grid">
           <div><label for="seriesEx">Séries</label><input id="seriesEx" type="number" min="1" value="3"></div>
-          <div><label for="repsEx">Repetições</label><input id="repsEx" value="10-12"></div>
-          <div><label for="cargaEx">Carga (kg)</label><input id="cargaEx" type="number" step="0.5" value="4"></div>
+          <div><label for="repsEx">Repetições</label><input id="repsEx" value="12-15"></div>
+          <div><label for="cargaEx">Carga (kg)</label><input id="cargaEx" type="number" step="0.5" value="11"></div>
           <div><label for="descansoEx">Descanso (seg)</label><input id="descansoEx" type="number" min="10" value="50"></div>
         </div>
         <label for="youtubeEx">Link do YouTube</label>
@@ -132,26 +132,32 @@ async function verificarSessao(){
 }
 
 async function carregarAlunos(){
-  const { data, error } = await sb
-    .from('perfis')
-    .select('id,nome,papel')
-    .eq('papel', 'aluno')
-    .order('nome');
+  const { data, error } = await sb.from('perfis').select('id,nome,papel').eq('papel', 'aluno').order('nome');
   const sel = document.getElementById('alunoSelect');
-  if (error){
-    sel.innerHTML = '<option value="">Erro ao carregar alunos</option>';
-    return;
-  }
-  sel.innerHTML = (data || [])
-    .map(a => `<option value="${esc(a.id)}">${esc(a.nome || a.id)}</option>`)
-    .join('');
+  if (error){ sel.innerHTML = '<option value="">Erro ao carregar alunos</option>'; return; }
+  sel.innerHTML = (data || []).map(a => `<option value="${esc(a.id)}">${esc(a.nome || a.id)}</option>`).join('');
 }
 
 async function garantirFicha(alunoId, letra){
-  const { data: existente } = await sb.from('fichas').select('id').eq('aluno_id', alunoId).eq('letra', letra).maybeSingle();
-  if (existente) return existente.id;
-  const { data: criada } = await sb.from('fichas').insert({ aluno_id: alunoId, letra, titulo: 'Treino ' + letra }).select('id').single();
-  return criada ? criada.id : null;
+  const { data: linhas, error: errSel } = await sb.from('fichas').select('*').eq('aluno_id', alunoId);
+  if (errSel) throw new Error('SELECT fichas: ' + errSel.message);
+
+  const encontrada = (linhas || []).find(f => String(f.letra || f.codigo || f.titulo || '').toUpperCase().includes(letra));
+  if (encontrada) return encontrada.id;
+
+  const tentativas = [
+    { aluno_id: alunoId, letra, titulo: 'Treino ' + letra },
+    { aluno_id: alunoId, letra, nome: 'Treino ' + letra },
+    { aluno_id: alunoId, letra }
+  ];
+
+  let ultimoErro = '';
+  for (const body of tentativas){
+    const { data, error } = await sb.from('fichas').insert(body).select('id').single();
+    if (!error && data) return data.id;
+    ultimoErro = error ? error.message : 'erro desconhecido';
+  }
+  throw new Error('INSERT fichas: ' + ultimoErro);
 }
 
 async function carregarFicha(){
@@ -160,14 +166,16 @@ async function carregarFicha(){
   const box = document.getElementById('listaExercicios');
   if (!alunoId){ box.textContent = 'Nenhum aluno encontrado.'; return; }
 
-  fichaAtualId = await garantirFicha(alunoId, letra);
-  if (!fichaAtualId){ box.textContent = 'Não foi possível carregar a ficha.'; return; }
-
-  const { data: exs } = await sb.from('exercicios').select('*').eq('ficha_id', fichaAtualId).order('ordem', { ascending: true });
-  if (!exs || !exs.length){
-    box.innerHTML = '<div class="muted">Nenhum exercício cadastrado nessa ficha ainda.</div>';
+  try {
+    fichaAtualId = await garantirFicha(alunoId, letra);
+  } catch (err) {
+    box.innerHTML = `<div class="msg">${esc(err.message)}</div>`;
     return;
   }
+
+  const { data: exs, error } = await sb.from('exercicios').select('*').eq('ficha_id', fichaAtualId).order('ordem', { ascending: true });
+  if (error){ box.innerHTML = `<div class="msg">Erro ao listar: ${esc(error.message)}</div>`; return; }
+  if (!exs || !exs.length){ box.innerHTML = '<div class="muted">Nenhum exercício cadastrado nessa ficha ainda.</div>'; return; }
 
   box.innerHTML = exs.map((ex, i) => `
     <div class="ex-item">
@@ -176,7 +184,7 @@ async function carregarFicha(){
         <div class="muted">${ex.series || 3}x ${esc(ex.repeticoes || '')} • ${ex.carga_kg || 0} kg • ${ex.descanso_seg || 50}s</div>
         ${ex.youtube_url ? `<div class="muted">${esc(ex.youtube_url)}</div>` : ''}
       </div>
-      <button type="button" class="danger" onclick="excluirExercicio(${ex.id})">Excluir</button>
+      <button type="button" class="danger" onclick="excluirExercicio('${esc(ex.id)}')">Excluir</button>
     </div>
   `).join('');
 }
@@ -186,8 +194,13 @@ async function salvarExercicio(e){
   const msg = document.getElementById('saveMsg');
   const alunoId = document.getElementById('alunoSelect').value;
   const letra = document.getElementById('letraSelect').value;
-  fichaAtualId = await garantirFicha(alunoId, letra);
-  if (!fichaAtualId){ msg.textContent = 'Erro ao localizar ficha.'; return; }
+
+  try {
+    fichaAtualId = await garantirFicha(alunoId, letra);
+  } catch (err) {
+    msg.textContent = 'Erro ao localizar ficha: ' + err.message;
+    return;
+  }
 
   const { data: atuais } = await sb.from('exercicios').select('id').eq('ficha_id', fichaAtualId);
   const ordem = (atuais ? atuais.length : 0) + 1;
@@ -203,7 +216,7 @@ async function salvarExercicio(e){
     youtube_url: document.getElementById('youtubeEx').value.trim() || null
   });
 
-  if (error){ msg.textContent = 'Erro: ' + error.message; return; }
+  if (error){ msg.textContent = 'Erro ao salvar: ' + error.message; return; }
   document.getElementById('nomeEx').value = '';
   document.getElementById('youtubeEx').value = '';
   msg.textContent = 'Salvo!';
