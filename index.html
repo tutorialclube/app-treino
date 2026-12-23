@@ -36,7 +36,6 @@
     nav button.active{color:var(--yellow)} nav .ico{display:block;font-size:20px;margin-bottom:4px}
     .page{display:none}.page.active{display:block}
     .hidden{display:none!important}
-
     .exercise{padding:14px 0;border-bottom:1px solid #383838;display:flex;gap:12px;align-items:flex-start}
     .exercise:last-child{border:0}
     .exercise.completed{opacity:0.45}
@@ -47,10 +46,8 @@
     .exercise-info{flex:1;cursor:pointer}
     .badge-orig{background:#2a2a2a;color:#ffd21a;font-size:11px;padding:3px 8px;border-radius:6px;display:inline-block;margin-top:4px}
     .btn-timer-sm{background:#353535;color:var(--yellow);font-size:12px;padding:6px 12px;margin-top:8px;border-radius:8px}
-
     .recommendation-box{background:linear-gradient(135deg,#2a2408,#1a1a1a);border:1px solid #ffd21a;border-radius:16px;padding:16px;margin-bottom:20px}
     .recommendation-box b{color:var(--yellow);font-size:17px}
-
     .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:100;flex-direction:column;align-items:center;justify-content:center;padding:20px}
     .modal.active{display:flex}
     .modal-content{width:100%;max-width:420px;background:#202020;border-radius:20px;padding:16px;border:1px solid #444;text-align:center}
@@ -58,7 +55,6 @@
     .modal-title{font-size:18px;font-weight:700;margin:14px 0 6px;color:var(--yellow)}
     .modal-desc{color:var(--muted);font-size:13px;margin-bottom:16px;text-align:left;line-height:1.4}
     .close-btn{width:100%;padding:12px;background:#353535;color:white;border-radius:12px;font-weight:700}
-
     .set-tracker{margin:10px 0 2px;padding:12px;background:#171717;border:1px solid #3b3b3b;border-radius:12px;cursor:default}
     .set-tracker-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
     .set-count{font-size:13px;color:#ddd}.set-count strong{color:var(--yellow);font-size:16px}
@@ -72,7 +68,6 @@
     .rest-banner.active{display:block}
     .rest-banner-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .rest-banner-title{font-size:13px;color:#eee}.rest-banner-time{font-size:28px;font-weight:800;color:var(--yellow);font-variant-numeric:tabular-nums}
-    .rest-banner small{display:block;color:#bbb;margin-top:3px}
   </style>
 </head>
 <body>
@@ -86,10 +81,9 @@
     </div>
   </header>
 
-  <!-- LOGIN SUPABASE -->
   <section id="loginBox" class="card">
     <h2 style="margin-bottom:6px">Entrar no treino</h2>
-    <div class="muted">Use a conta da aluna cadastrada no Supabase.</div>
+    <div class="muted">Use o e-mail e senha cadastrados no Supabase.</div>
     <form onsubmit="entrar(event)">
       <label for="email">E-mail</label>
       <input id="email" type="email" required placeholder="aluna@teste.com">
@@ -100,25 +94,22 @@
     </form>
   </section>
 
-  <!-- APP LOGADO -->
   <div id="appBox" class="hidden">
     <section id="home" class="page active">
-      <div class="hello" id="helloText">Olá, Aninha!</div>
-      <div class="sub" id="subText">Seu treino em casa com Halteres. 💛</div>
+      <div class="hello" id="helloText">Olá!</div>
+      <div class="sub">Seu treino personalizado. 💛</div>
 
-      <div class="recommendation-box" id="recBox">
+      <div class="recommendation-box">
         <div style="font-size:13px;color:#aaa;margin-bottom:4px">🎯 PRÓXIMO TREINO RECOMENDADO</div>
-        <b id="recTitle">Treino A - Pernas & Abdômen</b>
+        <b id="recTitle">Treino A</b>
         <div style="font-size:13px;color:#ddd;margin-top:4px" id="recDesc">Toque abaixo para iniciar sua rotina de hoje.</div>
         <button class="full" style="margin-top:10px" id="recBtn" onclick="openRecommended()">Iniciar Treino A</button>
       </div>
 
       <h2>Meus treinos</h2>
-      <div id="fichasLista">
-        <div class="card"><div class="row" onclick="showPage('workoutA')"><div class="tag">A</div><div class="grow"><b>Treino A - Pernas</b><div class="muted" id="countA">7 exercícios</div></div><div class="arrow">›</div></div></div>
-        <div class="card"><div class="row" onclick="showPage('workoutB')"><div class="tag">B</div><div class="grow"><b>Treino B - Membros Superiores</b><div class="muted" id="countB">7 exercícios</div></div><div class="arrow">›</div></div></div>
-        <div class="card"><div class="row" onclick="showPage('workoutC')"><div class="tag">C</div><div class="grow"><b>Treino C - Abdome</b><div class="muted" id="countC">8 exercícios</div></div><div class="arrow">›</div></div></div>
-      </div>
+      <div class="card"><div class="row" onclick="showPage('workoutA')"><div class="tag">A</div><div class="grow"><b id="labelA">Treino A</b><div class="muted" id="countA">0 exercícios</div></div><div class="arrow">›</div></div></div>
+      <div class="card"><div class="row" onclick="showPage('workoutB')"><div class="tag">B</div><div class="grow"><b id="labelB">Treino B</b><div class="muted" id="countB">0 exercícios</div></div><div class="arrow">›</div></div></div>
+      <div class="card"><div class="row" onclick="showPage('workoutC')"><div class="tag">C</div><div class="grow"><b id="labelC">Treino C</b><div class="muted" id="countC">0 exercícios</div></div><div class="arrow">›</div></div></div>
 
       <div class="card" style="margin-top:20px">
         <b>⏱ Descanso Rápido (50s)</b>
@@ -134,47 +125,45 @@
 
     <section id="workoutA" class="page">
       <button class="secondary" onclick="showPage('home')">← Voltar</button>
-      <h2 style="margin-top:18px" id="titleA">Treino A: Pernas & Abdômen</h2>
+      <h2 style="margin-top:18px" id="titleA">Treino A</h2>
       <div class="card" id="listA"></div>
     </section>
 
     <section id="workoutB" class="page">
       <button class="secondary" onclick="showPage('home')">← Voltar</button>
-      <h2 style="margin-top:18px" id="titleB">Treino B: Membros Superiores</h2>
+      <h2 style="margin-top:18px" id="titleB">Treino B</h2>
       <div class="card" id="listB"></div>
     </section>
 
     <section id="workoutC" class="page">
       <button class="secondary" onclick="showPage('home')">← Voltar</button>
-      <h2 style="margin-top:18px" id="titleC">Treino C: Abdome</h2>
+      <h2 style="margin-top:18px" id="titleC">Treino C</h2>
       <div class="card" id="listC"></div>
     </section>
 
     <section id="history" class="page">
       <h2>Minha evolução</h2>
-      <div class="card"><b>Histórico</b><p class="muted" id="historyText">Aqui registraremos seus treinos concluídos!</p></div>
+      <div class="card"><b>Histórico</b><p class="muted" id="historyText">Seus treinos concluídos aparecerão aqui.</p></div>
     </section>
 
     <section id="settings" class="page">
       <h2>Ajustes</h2>
       <div class="card"><b>Conta</b><p class="muted" id="userEmailInfo">—</p></div>
-      <div class="card"><b>Equipamento Cadastrado</b><p class="muted">Kit Halteres Ajustáveis + Barra</p></div>
     </section>
   </div>
 </div>
 
-<!-- MODAL COM PLAYER EMBUTIDO DO YOUTUBE + VÍDEO LOCAL -->
 <div id="videoModal" class="modal">
   <div class="modal-content">
     <iframe id="modalYoutube" class="modal-media" style="display:none;border:0"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
       allowfullscreen></iframe>
-    <video id="modalVideo" class="modal-media" autoplay loop muted playsinline>
+    <video id="modalVideo" class="modal-media" style="display:none" autoplay loop muted playsinline>
       <source id="modalVideoSrc" src="" type="video/mp4">
     </video>
-    <div id="modalTitle" class="modal-title">Nome do Exercício</div>
-    <div id="modalDesc" class="modal-desc">Descrição e instruções do movimento aqui.</div>
-    <button class="close-btn" onclick="closeModal()">Fechar Vídeo</button>
+    <div id="modalTitle" class="modal-title">Exercício</div>
+    <div id="modalDesc" class="modal-desc"></div>
+    <button class="close-btn" onclick="closeModal()">Fechar</button>
   </div>
 </div>
 
@@ -197,37 +186,6 @@ const SUPABASE_URL = 'https://hvzpqehkkglftctpmbsx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_tTaVNluv0HOIcvMhLoGsQQ_UVIA-IJQ';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const FALLBACK_WORKOUTS = {
-  A: [
-    { id:'ex-a1', nome:'1. Agachamento com Barra', detalhe:'3x 12 a 15 reps', badge:'Substitui: Agachamento Smith', descanso:50, sets:3, video:'ex1.mp4', youtube:'', desc:'Mantenha a coluna reta, pés alinhados com os ombros e desça até formar 90 graus nos joelhos.' },
-    { id:'ex-a2', nome:'2. Afundo com Halteres', detalhe:'3x 12 reps', badge:'Substitui: Leg Press 45', descanso:50, sets:3, video:'ex2.mp4', youtube:'', desc:'Dê um passo à frente segurando um halter em cada mão.' },
-    { id:'ex-a3', nome:'3. Agachamento Búlgaro', detalhe:'3x 8 a 10 reps', badge:'Substitui: Cadeira Extensora', descanso:50, sets:3, video:'ex3.mp4', youtube:'', desc:'Apoie o pé de trás numa cadeira e faça a flexão da perna da frente.' },
-    { id:'ex-a4', nome:'4. Elevação Pélvica', detalhe:'3x 12 reps', badge:'Original: Elevação Pélvica', descanso:50, sets:3, video:'ex4.mp4', youtube:'', desc:'Apoie as costas no sofá e eleve contraindo os glúteos.' },
-    { id:'ex-a5', nome:'5. Stiff com Halteres', detalhe:'3x 12 a 15 reps', badge:'Substitui: Mesa Flexora', descanso:50, sets:3, video:'ex5.mp4', youtube:'', desc:'Empurre o quadril para trás mantendo a coluna reta.' },
-    { id:'ex-a7', nome:'6. Glúteo 4 Apoios com Halter', detalhe:'3x 12 a 15 reps', badge:'Substitui: Glúteo Polia', descanso:50, sets:3, video:'ex7.mp4', youtube:'', desc:'Em 4 apoios, encaixe um halter na dobra do joelho e eleve a perna.' },
-    { id:'ex-a8', nome:'7. Abdução Deitada de Lado', detalhe:'3x 12 a 15 reps', badge:'Substitui: Abdução Polia', descanso:50, sets:3, video:'ex8.mp4', youtube:'', desc:'Eleve a perna estendida com controle.' }
-  ],
-  B: [
-    { id:'ex-b1', nome:'1. Remada Curvada (Costas)', detalhe:'3x 15 reps', badge:'Substitui: Puxada Polia Romana', descanso:45, sets:3, video:'ex9.mp4', youtube:'', desc:'Tronco inclinado, puxe em direção ao abdômen.' },
-    { id:'ex-b2', nome:'2. Remada Unilateral (Serrote)', detalhe:'3x 15 reps', badge:'Substitui: Remada Máquina Neutra', descanso:45, sets:3, video:'ex10.mp4', youtube:'', desc:'Puxe o halter rente ao corpo.' },
-    { id:'ex-b3', nome:'3. Supino Reto com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Supino Máquina', descanso:50, sets:3, video:'ex11.mp4', youtube:'', desc:'Empurre os halteres alinhados com o peito.' },
-    { id:'ex-b4', nome:'4. Crucifixo com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Peck Deck', descanso:50, sets:3, video:'ex12.mp4', youtube:'', desc:'Abra e feche os braços com leve flexão.' },
-    { id:'ex-b5', nome:'5. Tríceps Testa com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Tríceps Polia Corda', descanso:50, sets:3, video:'ex13.mp4', youtube:'', desc:'Desça os halteres em direção à testa.' },
-    { id:'ex-b6', nome:'6. Elevação Lateral (Ombros)', detalhe:'3x 15 reps', badge:'Substitui: Elevação Múltipla', descanso:45, sets:3, video:'ex14.mp4', youtube:'', desc:'Eleve os braços até a altura dos ombros.' },
-    { id:'ex-b7', nome:'7. Rosca Concentrada / Direta', detalhe:'3x 15 reps', badge:'Substitui: Rosca Concentrada', descanso:50, sets:3, video:'ex15.mp4', youtube:'', desc:'Flexione os braços com firmeza.' }
-  ],
-  C: [
-    { id:'ex-c1', nome:'1. Abdominal Bicicleta', detalhe:'3x 12 reps por lado', badge:'', descanso:40, sets:3, video:'ex16.mp4', youtube:'', desc:'Alterne cotovelo e joelho oposto sem puxar o pescoço.' },
-    { id:'ex-c2', nome:'2. Abdominal Supra Solo', detalhe:'3x 12 a 15 reps', badge:'', descanso:40, sets:3, video:'ex6.mp4', youtube:'', desc:'Eleve levemente os ombros contraindo o abdome.' },
-    { id:'ex-c3', nome:'3. Dead Bug (Inseto Morto)', detalhe:'2x 10 reps por lado', badge:'', descanso:40, sets:2, video:'ex17.mp4', youtube:'', desc:'Estenda braço e perna opostos mantendo a lombar.' },
-    { id:'ex-c4', nome:'4. Prancha Frontal', detalhe:'2x 20 a 30 seg', badge:'', descanso:40, sets:2, video:'ex18.mp4', youtube:'', desc:'Mantenha o corpo alinhado.' },
-    { id:'ex-c5', nome:'5. Abdominal Infra', detalhe:'2x 12 reps', badge:'', descanso:40, sets:2, video:'ex19.mp4', youtube:'', desc:'Eleve suavemente o quadril.' },
-    { id:'ex-c6', nome:'6. Prancha Lateral', detalhe:'2x 15 a 20 seg', badge:'', descanso:40, sets:2, video:'ex20.mp4', youtube:'', desc:'Corpo alinhado de lado.' },
-    { id:'ex-c7', nome:'7. Toque nos Calcanhares', detalhe:'2x 15 reps por lado', badge:'', descanso:40, sets:2, video:'ex21.mp4', youtube:'', desc:'Toque alternadamente cada calcanhar.' },
-    { id:'ex-c8', nome:'8. Escalador Lento', detalhe:'2x 20 reps', badge:'', descanso:40, sets:2, video:'ex22.mp4', youtube:'', desc:'Leve um joelho de cada vez com tronco estável.' }
-  ]
-};
-
 let seconds = 50, interval = null;
 const timerEl = document.getElementById('timer'), timerBtn = document.getElementById('timerBtn');
 let nextWorkout = localStorage.getItem('nextWorkout') || 'A';
@@ -235,8 +193,7 @@ const seriesProgress = JSON.parse(localStorage.getItem('seriesProgress') || '{}'
 let restInterval = null, restDeadline = 0, activeRestExercise = null, workoutAudioContext = null;
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-
-function getYouTubeId(url) {
+function getYouTubeId(url){
   if (!url) return '';
   const m = String(url).match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/);
   return m ? m[1] : '';
@@ -245,57 +202,54 @@ function getYouTubeId(url) {
 function renderWorkoutList(type, items){
   const listEl = document.getElementById('list' + type);
   const countEl = document.getElementById('count' + type);
-  if (countEl) countEl.textContent = items.length + ' exercícios';
+  if (countEl) countEl.textContent = items.length + (items.length === 1 ? ' exercício' : ' exercícios');
 
-  const html = items.map(ex => {
-    const dots = Array.from({length: ex.sets}, () => '<span class="set-dot"></span>').join('');
-    const ytId = getYouTubeId(ex.youtube);
-    let media = '';
-    let clickAction = `openInfo('${esc(ex.nome)}','${esc(ex.desc)}')`;
+  if (!items.length){
+    listEl.innerHTML = `<div class="muted">Nenhum exercício cadastrado nesta ficha ainda.</div>`;
+    return;
+  }
 
-    if (ytId) {
-      clickAction = `openYoutubeModal('${esc(ex.nome)}','${esc(ex.youtube)}','${esc(ex.desc)}')`;
-      media = `<img class="exercise-thumb-video" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${esc(ex.nome)}" onclick="${clickAction}">`;
-    } else if (ex.video) {
-      clickAction = `openModal('${esc(ex.nome)}','${esc(ex.video)}','${esc(ex.desc)}')`;
-      media = `<video class="exercise-thumb-video" autoplay loop muted playsinline onclick="${clickAction}"><source src="${esc(ex.video)}" type="video/mp4"></video>`;
-    } else {
-      media = `<div class="exercise-thumb" onclick="${clickAction}">▶</div>`;
-    }
+  listEl.innerHTML = items.map((ex, i) => {
+    const id = `db-${type}-${ex.id || i}`;
+    const sets = Math.max(1, Number(ex.series || 3));
+    const rest = Math.max(10, Number(ex.descanso_seg || 50));
+    const ytId = getYouTubeId(ex.youtube_url);
+    const title = `${i + 1}. ${ex.nome}`;
+    const desc = ex.youtube_url ? 'Execução em vídeo no YouTube.' : 'Exercício enviado pelo professor.';
+    const clickAction = ytId
+      ? `openYoutubeModal('${esc(title)}','${esc(ex.youtube_url)}','${esc(desc)}')`
+      : `openInfo('${esc(title)}','${esc(desc)}')`;
+    const thumb = ytId
+      ? `<img class="exercise-thumb-video" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${esc(title)}" onclick="${clickAction}">`
+      : `<div class="exercise-thumb" onclick="${clickAction}">▶</div>`;
+    const dots = Array.from({length: sets}, () => '<span class="set-dot"></span>').join('');
+    const badge = ytId ? `<div class="badge-orig">Vídeo no YouTube</div>` : '';
 
-    const badge = ex.badge ? `<div class="badge-orig">${esc(ex.badge)}</div>` : '';
     return `
-      <div class="exercise" id="${esc(ex.id)}">
-        <input type="checkbox" class="chk" onchange="toggleCheck('${esc(ex.id)}')">
-        ${media}
+      <div class="exercise" id="${esc(id)}">
+        <input type="checkbox" class="chk" onchange="toggleCheck('${esc(id)}')">
+        ${thumb}
         <div class="exercise-info" onclick="${clickAction}">
-          <b>${esc(ex.nome)}</b>
-          <div class="muted"><b>${esc(ex.detalhe)}</b></div>
+          <b>${esc(title)}</b>
+          <div class="muted"><b>${sets}x ${esc(ex.repeticoes || '12')} • ${esc(ex.carga_kg || 0)} kg</b></div>
           ${badge}
-          <div><button type="button" class="btn-timer-sm" onclick="event.stopPropagation();startGlobalTimer(${ex.descanso})">⏱ Descansar ${ex.descanso}s</button></div>
-          <div class="set-tracker" data-exercise="${esc(ex.id)}" data-total="${ex.sets}" data-rest="${ex.descanso}" onclick="event.stopPropagation()">
+          <div><button type="button" class="btn-timer-sm" onclick="event.stopPropagation();startGlobalTimer(${rest})">⏱ Descansar ${rest}s</button></div>
+          <div class="set-tracker" data-exercise="${esc(id)}" data-total="${sets}" data-rest="${rest}" onclick="event.stopPropagation()">
             <div class="set-tracker-top">
-              <span class="set-count">Séries concluídas: <strong class="set-current">0</strong> de ${ex.sets}</span>
-              <span class="muted">${ex.descanso}s de descanso</span>
+              <span class="set-count">Séries concluídas: <strong class="set-current">0</strong> de ${sets}</span>
+              <span class="muted">${rest}s de descanso</span>
             </div>
             <div class="set-dots">${dots}</div>
             <div class="set-actions">
-              <button type="button" onclick="event.stopPropagation();completeSet('${esc(ex.id)}')">✓ Concluir série</button>
-              <button type="button" class="set-undo" onclick="event.stopPropagation();undoSet('${esc(ex.id)}')">↶ Desfazer</button>
+              <button type="button" onclick="event.stopPropagation();completeSet('${esc(id)}')">✓ Concluir série</button>
+              <button type="button" class="set-undo" onclick="event.stopPropagation();undoSet('${esc(id)}')">↶ Desfazer</button>
             </div>
           </div>
         </div>
       </div>`;
   }).join('') + `<button class="full" style="background:var(--green);color:#fff;margin-top:20px" onclick="finishWorkout('${type}')">✨ Finalizar Treino ${type}</button>`;
 
-  listEl.innerHTML = html;
   listEl.querySelectorAll('.set-tracker').forEach(t => paintSeries(t.dataset.exercise));
-}
-
-function renderAllFallbacks(){
-  renderWorkoutList('A', FALLBACK_WORKOUTS.A);
-  renderWorkoutList('B', FALLBACK_WORKOUTS.B);
-  renderWorkoutList('C', FALLBACK_WORKOUTS.C);
 }
 
 async function carregarDadosSupabase(user){
@@ -305,26 +259,21 @@ async function carregarDadosSupabase(user){
   document.getElementById('helloText').textContent = `Olá, ${nome}!`;
   document.getElementById('avatarLetter').textContent = nome.trim().charAt(0).toUpperCase() || 'A';
 
+  renderWorkoutList('A', []);
+  renderWorkoutList('B', []);
+  renderWorkoutList('C', []);
+
   const { data: fichas } = await sb.from('fichas').select('id,titulo,letra').eq('aluno_id', user.id);
   if (!fichas || !fichas.length) return;
 
   for (const f of fichas){
     const letra = ['A','B','C'].includes((f.letra || '').toUpperCase()) ? f.letra.toUpperCase() : 'A';
-    const { data: exs } = await sb.from('exercicios').select('*').eq('ficha_id', f.id).order('ordem', { ascending: true });
-    if (exs && exs.length){
-      const mapped = exs.map((e, i) => ({
-        id: `db-${f.id}-${e.id || i}`,
-        nome: `${i + 1}. ${e.nome}`,
-        detalhe: `${e.series || 3}x ${e.repeticoes || '12'} • ${e.carga_kg || 0} kg`,
-        badge: e.youtube_url ? 'Vídeo no YouTube' : '',
-        descanso: Number(e.descanso_seg || 50),
-        sets: Number(e.series || 3),
-        video: '',
-        youtube: e.youtube_url || '',
-        desc: 'Toque no vídeo para ver a execução sem sair do app.'
-      }));
-      renderWorkoutList(letra, mapped);
+    if (f.titulo){
+      document.getElementById('label' + letra).textContent = f.titulo;
+      document.getElementById('title' + letra).textContent = f.titulo;
     }
+    const { data: exs } = await sb.from('exercicios').select('*').eq('ficha_id', f.id).order('ordem', { ascending: true });
+    renderWorkoutList(letra, exs || []);
   }
 }
 
@@ -354,17 +303,14 @@ async function verificarSessao(){
   document.getElementById('appBox').classList.toggle('hidden', !logged);
   document.getElementById('bottomNav').classList.toggle('hidden', !logged);
   document.getElementById('btnSair').classList.toggle('hidden', !logged);
-  if (logged){
-    renderAllFallbacks();
-    await carregarDadosSupabase(session.user);
-  }
+  if (logged) await carregarDadosSupabase(session.user);
 }
 
 function updateRecommendation(){
   const map = {
-    A: ['Treino A - Pernas & Abdômen', 'Foco em inferiores!', 'Iniciar Treino A'],
-    B: ['Treino B - Membros Superiores', 'Foco em tronco e braços!', 'Iniciar Treino B'],
-    C: ['Treino C - Abdome', 'Um treino dedicado ao abdome!', 'Iniciar Treino C']
+    A: ['Treino A', 'Foco em inferiores!', 'Iniciar Treino A'],
+    B: ['Treino B', 'Foco em tronco e braços!', 'Iniciar Treino B'],
+    C: ['Treino C', 'Foco em abdome!', 'Iniciar Treino C']
   };
   const rec = map[nextWorkout] || map.A;
   document.getElementById('recTitle').textContent = rec[0];
@@ -373,18 +319,14 @@ function updateRecommendation(){
 }
 function openRecommended(){ showPage('workout' + nextWorkout); }
 
-function resetWorkoutProgress(type){
+function finishWorkout(type){
+  alert('Parabéns! Treino ' + type + ' concluído.');
   document.querySelectorAll('#workout' + type + ' .set-tracker').forEach(t => {
     delete seriesProgress[t.dataset.exercise];
     paintSeries(t.dataset.exercise);
   });
   localStorage.setItem('seriesProgress', JSON.stringify(seriesProgress));
   stopSeriesRest();
-}
-
-function finishWorkout(type){
-  alert('Parabéns! Treino ' + type + ' concluído.');
-  resetWorkoutProgress(type);
   const order = ['A','B','C'];
   nextWorkout = order[(order.indexOf(type) + 1) % order.length];
   localStorage.setItem('nextWorkout', nextWorkout);
@@ -422,10 +364,10 @@ function openYoutubeModal(title, youtubeUrl, desc){
   const id = getYouTubeId(youtubeUrl);
   const iframe = document.getElementById('modalYoutube');
   const video = document.getElementById('modalVideo');
-  document.getElementById('modalTitle').textContent = title;
-  document.getElementById('modalDesc').textContent = desc || 'Execução de referência.';
   video.pause(); video.style.display = 'none';
-  if (id) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalDesc').textContent = desc || '';
+  if (id){
     iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
     iframe.style.display = 'block';
   } else {
@@ -433,36 +375,92 @@ function openYoutubeModal(title, youtubeUrl, desc){
   }
   document.getElementById('videoModal').classList.add('active');
 }
-
-function openModal(title, videoSrc, desc){
-  const iframe = document.getElementById('modalYoutube');
-  const v = document.getElementById('modalVideo');
-  iframe.src = ''; iframe.style.display = 'none';
-  document.getElementById('modalTitle').textContent = title;
-  v.style.display = 'block';
-  document.getElementById('modalVideoSrc').src = videoSrc;
-  v.load(); v.play().catch(()=>{});
-  document.getElementById('modalDesc').textContent = desc;
-  document.getElementById('videoModal').classList.add('active');
-}
-
 function openInfo(title, desc){
   const iframe = document.getElementById('modalYoutube');
-  const v = document.getElementById('modalVideo');
+  const video = document.getElementById('modalVideo');
   iframe.src = ''; iframe.style.display = 'none';
-  v.pause(); v.style.display = 'none';
+  video.pause(); video.style.display = 'none';
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalDesc').textContent = desc;
   document.getElementById('videoModal').classList.add('active');
 }
-
 function closeModal(){
   const iframe = document.getElementById('modalYoutube');
-  const v = document.getElementById('modalVideo');
+  const video = document.getElementById('modalVideo');
   iframe.src = ''; iframe.style.display = 'none';
-  v.pause();
+  video.pause(); video.style.display = 'none';
   document.getElementById('videoModal').classList.remove('active');
 }
 
 function prepareAudio(){
-  const AC = window.AudioContext || window.webkitAudio
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!workoutAudioContext) workoutAudioContext = new AC();
+  if (workoutAudioContext.state === 'suspended') workoutAudioContext.resume().catch(()=>{});
+}
+function playChime(){
+  if (!workoutAudioContext || workoutAudioContext.state !== 'running') return;
+  const now = workoutAudioContext.currentTime;
+  [659.25,783.99,987.77].forEach((freq, i) => {
+    const o = workoutAudioContext.createOscillator(), g = workoutAudioContext.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(freq, now + i*0.18);
+    g.gain.setValueAtTime(0.0001, now + i*0.18);
+    g.gain.exponentialRampToValueAtTime(0.18, now + i*0.18 + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.18 + 0.42);
+    o.connect(g); g.connect(workoutAudioContext.destination);
+    o.start(now + i*0.18); o.stop(now + i*0.18 + 0.44);
+  });
+}
+function paintSeries(id){
+  const t = document.querySelector('.set-tracker[data-exercise="' + id + '"]');
+  const row = document.getElementById(id);
+  if (!t || !row) return;
+  const total = Number(t.dataset.total || 3);
+  const done = Math.min(total, Math.max(0, Number(seriesProgress[id] || 0)));
+  t.querySelector('.set-current').textContent = done;
+  t.querySelectorAll('.set-dot').forEach((d, i) => d.classList.toggle('done', i < done));
+  row.classList.toggle('completed', done >= total);
+  const chk = row.querySelector('.chk'); if (chk) chk.checked = done >= total;
+  const btn = t.querySelector('.set-actions button:first-child');
+  btn.disabled = done >= total;
+  btn.textContent = done >= total ? '✓ Exercício concluído' : '✓ Concluir série';
+  btn.style.opacity = done >= total ? '.65' : '1';
+}
+function stopSeriesRest(){ clearInterval(restInterval); restInterval=null; activeRestExercise=null; document.getElementById('seriesRestBanner').classList.remove('active'); }
+function startSeriesRest(id, restSec){
+  stopSeriesRest(); activeRestExercise = id; restDeadline = Date.now() + (Number(restSec || 50) * 1000);
+  const update = () => {
+    const left = Math.max(0, Math.ceil((restDeadline - Date.now())/1000));
+    document.getElementById('seriesRestTime').textContent = String(Math.floor(left/60)).padStart(2,'0') + ':' + String(left%60).padStart(2,'0');
+    document.getElementById('seriesRestBanner').classList.add('active');
+    if (!left){ stopSeriesRest(); playChime(); if (navigator.vibrate) navigator.vibrate([200,100,200]); }
+  };
+  update(); restInterval = setInterval(update, 250);
+}
+function completeSet(id){
+  prepareAudio();
+  const t = document.querySelector('.set-tracker[data-exercise="' + id + '"]');
+  const total = t ? Number(t.dataset.total) : 3;
+  const restSec = t ? Number(t.dataset.rest || 50) : 50;
+  const done = Number(seriesProgress[id] || 0);
+  if (done >= total) return;
+  seriesProgress[id] = done + 1;
+  localStorage.setItem('seriesProgress', JSON.stringify(seriesProgress));
+  paintSeries(id);
+  if (seriesProgress[id] < total) startSeriesRest(id, restSec); else stopSeriesRest();
+}
+function undoSet(id){
+  const done = Number(seriesProgress[id] || 0);
+  if (!done) return;
+  if (activeRestExercise === id) stopSeriesRest();
+  seriesProgress[id] = done - 1;
+  localStorage.setItem('seriesProgress', JSON.stringify(seriesProgress));
+  paintSeries(id);
+}
+
+render();
+updateRecommendation();
+verificarSessao();
+</script>
+</body>
+</html>
