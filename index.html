@@ -43,7 +43,7 @@
     .exercise.completed .exercise-info b{text-decoration:line-through}
     .chk{width:24px;height:24px;accent-color:var(--yellow);cursor:pointer;flex-shrink:0;margin-top:20px}
     .exercise-thumb-video{width:65px;height:65px;border-radius:10px;object-fit:cover;background:#000;cursor:pointer;flex-shrink:0;border:1px solid #444}
-    .exercise-thumb{width:65px;height:65px;border-radius:10px;background:#303030;display:grid;place-items:center;font-size:24px;flex-shrink:0;border:1px solid #444;color:var(--yellow)}
+    .exercise-thumb{width:65px;height:65px;border-radius:10px;background:#303030;display:grid;place-items:center;font-size:24px;flex-shrink:0;border:1px solid #444;color:var(--yellow);cursor:pointer}
     .exercise-info{flex:1;cursor:pointer}
     .badge-orig{background:#2a2a2a;color:#ffd21a;font-size:11px;padding:3px 8px;border-radius:6px;display:inline-block;margin-top:4px}
     .btn-timer-sm{background:#353535;color:var(--yellow);font-size:12px;padding:6px 12px;margin-top:8px;border-radius:8px}
@@ -54,7 +54,7 @@
     .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:100;flex-direction:column;align-items:center;justify-content:center;padding:20px}
     .modal.active{display:flex}
     .modal-content{width:100%;max-width:420px;background:#202020;border-radius:20px;padding:16px;border:1px solid #444;text-align:center}
-    .modal-media{width:100%;height:300px;object-fit:contain;border-radius:14px;background:#101010}
+    .modal-media{width:100%;height:260px;object-fit:contain;border-radius:14px;background:#101010}
     .modal-title{font-size:18px;font-weight:700;margin:14px 0 6px;color:var(--yellow)}
     .modal-desc{color:var(--muted);font-size:13px;margin-bottom:16px;text-align:left;line-height:1.4}
     .close-btn{width:100%;padding:12px;background:#353535;color:white;border-radius:12px;font-weight:700}
@@ -163,8 +163,12 @@
   </div>
 </div>
 
+<!-- MODAL COM PLAYER EMBUTIDO DO YOUTUBE + VÍDEO LOCAL -->
 <div id="videoModal" class="modal">
   <div class="modal-content">
+    <iframe id="modalYoutube" class="modal-media" style="display:none;border:0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen></iframe>
     <video id="modalVideo" class="modal-media" autoplay loop muted playsinline>
       <source id="modalVideoSrc" src="" type="video/mp4">
     </video>
@@ -195,32 +199,32 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const FALLBACK_WORKOUTS = {
   A: [
-    { id:'ex-a1', nome:'1. Agachamento com Barra', detalhe:'3x 12 a 15 reps', badge:'Substitui: Agachamento Smith', descanso:50, sets:3, video:'ex1.mp4', desc:'Mantenha a coluna reta, pés alinhados com os ombros e desça até formar 90 graus nos joelhos.' },
-    { id:'ex-a2', nome:'2. Afundo com Halteres', detalhe:'3x 12 reps', badge:'Substitui: Leg Press 45', descanso:50, sets:3, video:'ex2.mp4', desc:'Dê um passo à frente segurando um halter em cada mão.' },
-    { id:'ex-a3', nome:'3. Agachamento Búlgaro', detalhe:'3x 8 a 10 reps', badge:'Substitui: Cadeira Extensora', descanso:50, sets:3, video:'ex3.mp4', desc:'Apoie o pé de trás numa cadeira e faça a flexão da perna da frente.' },
-    { id:'ex-a4', nome:'4. Elevação Pélvica', detalhe:'3x 12 reps', badge:'Original: Elevação Pélvica', descanso:50, sets:3, video:'ex4.mp4', desc:'Apoie as costas no sofá e eleve contraindo os glúteos.' },
-    { id:'ex-a5', nome:'5. Stiff com Halteres', detalhe:'3x 12 a 15 reps', badge:'Substitui: Mesa Flexora', descanso:50, sets:3, video:'ex5.mp4', desc:'Empurre o quadril para trás mantendo a coluna reta.' },
-    { id:'ex-a7', nome:'6. Glúteo 4 Apoios com Halter', detalhe:'3x 12 a 15 reps', badge:'Substitui: Glúteo Polia', descanso:50, sets:3, video:'ex7.mp4', desc:'Em 4 apoios, encaixe um halter na dobra do joelho e eleve a perna.' },
-    { id:'ex-a8', nome:'7. Abdução Deitada de Lado', detalhe:'3x 12 a 15 reps', badge:'Substitui: Abdução Polia', descanso:50, sets:3, video:'ex8.mp4', desc:'Eleve a perna estendida com controle.' }
+    { id:'ex-a1', nome:'1. Agachamento com Barra', detalhe:'3x 12 a 15 reps', badge:'Substitui: Agachamento Smith', descanso:50, sets:3, video:'ex1.mp4', youtube:'', desc:'Mantenha a coluna reta, pés alinhados com os ombros e desça até formar 90 graus nos joelhos.' },
+    { id:'ex-a2', nome:'2. Afundo com Halteres', detalhe:'3x 12 reps', badge:'Substitui: Leg Press 45', descanso:50, sets:3, video:'ex2.mp4', youtube:'', desc:'Dê um passo à frente segurando um halter em cada mão.' },
+    { id:'ex-a3', nome:'3. Agachamento Búlgaro', detalhe:'3x 8 a 10 reps', badge:'Substitui: Cadeira Extensora', descanso:50, sets:3, video:'ex3.mp4', youtube:'', desc:'Apoie o pé de trás numa cadeira e faça a flexão da perna da frente.' },
+    { id:'ex-a4', nome:'4. Elevação Pélvica', detalhe:'3x 12 reps', badge:'Original: Elevação Pélvica', descanso:50, sets:3, video:'ex4.mp4', youtube:'', desc:'Apoie as costas no sofá e eleve contraindo os glúteos.' },
+    { id:'ex-a5', nome:'5. Stiff com Halteres', detalhe:'3x 12 a 15 reps', badge:'Substitui: Mesa Flexora', descanso:50, sets:3, video:'ex5.mp4', youtube:'', desc:'Empurre o quadril para trás mantendo a coluna reta.' },
+    { id:'ex-a7', nome:'6. Glúteo 4 Apoios com Halter', detalhe:'3x 12 a 15 reps', badge:'Substitui: Glúteo Polia', descanso:50, sets:3, video:'ex7.mp4', youtube:'', desc:'Em 4 apoios, encaixe um halter na dobra do joelho e eleve a perna.' },
+    { id:'ex-a8', nome:'7. Abdução Deitada de Lado', detalhe:'3x 12 a 15 reps', badge:'Substitui: Abdução Polia', descanso:50, sets:3, video:'ex8.mp4', youtube:'', desc:'Eleve a perna estendida com controle.' }
   ],
   B: [
-    { id:'ex-b1', nome:'1. Remada Curvada (Costas)', detalhe:'3x 15 reps', badge:'Substitui: Puxada Polia Romana', descanso:45, sets:3, video:'ex9.mp4', desc:'Tronco inclinado, puxe em direção ao abdômen.' },
-    { id:'ex-b2', nome:'2. Remada Unilateral (Serrote)', detalhe:'3x 15 reps', badge:'Substitui: Remada Máquina Neutra', descanso:45, sets:3, video:'ex10.mp4', desc:'Puxe o halter rente ao corpo.' },
-    { id:'ex-b3', nome:'3. Supino Reto com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Supino Máquina', descanso:50, sets:3, video:'ex11.mp4', desc:'Empurre os halteres alinhados com o peito.' },
-    { id:'ex-b4', nome:'4. Crucifixo com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Peck Deck', descanso:50, sets:3, video:'ex12.mp4', desc:'Abra e feche os braços com leve flexão.' },
-    { id:'ex-b5', nome:'5. Tríceps Testa com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Tríceps Polia Corda', descanso:50, sets:3, video:'ex13.mp4', desc:'Desça os halteres em direção à testa.' },
-    { id:'ex-b6', nome:'6. Elevação Lateral (Ombros)', detalhe:'3x 15 reps', badge:'Substitui: Elevação Múltipla', descanso:45, sets:3, video:'ex14.mp4', desc:'Eleve os braços até a altura dos ombros.' },
-    { id:'ex-b7', nome:'7. Rosca Concentrada / Direta', detalhe:'3x 15 reps', badge:'Substitui: Rosca Concentrada', descanso:50, sets:3, video:'ex15.mp4', desc:'Flexione os braços com firmeza.' }
+    { id:'ex-b1', nome:'1. Remada Curvada (Costas)', detalhe:'3x 15 reps', badge:'Substitui: Puxada Polia Romana', descanso:45, sets:3, video:'ex9.mp4', youtube:'', desc:'Tronco inclinado, puxe em direção ao abdômen.' },
+    { id:'ex-b2', nome:'2. Remada Unilateral (Serrote)', detalhe:'3x 15 reps', badge:'Substitui: Remada Máquina Neutra', descanso:45, sets:3, video:'ex10.mp4', youtube:'', desc:'Puxe o halter rente ao corpo.' },
+    { id:'ex-b3', nome:'3. Supino Reto com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Supino Máquina', descanso:50, sets:3, video:'ex11.mp4', youtube:'', desc:'Empurre os halteres alinhados com o peito.' },
+    { id:'ex-b4', nome:'4. Crucifixo com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Peck Deck', descanso:50, sets:3, video:'ex12.mp4', youtube:'', desc:'Abra e feche os braços com leve flexão.' },
+    { id:'ex-b5', nome:'5. Tríceps Testa com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Tríceps Polia Corda', descanso:50, sets:3, video:'ex13.mp4', youtube:'', desc:'Desça os halteres em direção à testa.' },
+    { id:'ex-b6', nome:'6. Elevação Lateral (Ombros)', detalhe:'3x 15 reps', badge:'Substitui: Elevação Múltipla', descanso:45, sets:3, video:'ex14.mp4', youtube:'', desc:'Eleve os braços até a altura dos ombros.' },
+    { id:'ex-b7', nome:'7. Rosca Concentrada / Direta', detalhe:'3x 15 reps', badge:'Substitui: Rosca Concentrada', descanso:50, sets:3, video:'ex15.mp4', youtube:'', desc:'Flexione os braços com firmeza.' }
   ],
   C: [
-    { id:'ex-c1', nome:'1. Abdominal Bicicleta', detalhe:'3x 12 reps por lado', badge:'', descanso:40, sets:3, video:'ex16.mp4', desc:'Alterne cotovelo e joelho oposto sem puxar o pescoço.' },
-    { id:'ex-c2', nome:'2. Abdominal Supra Solo', detalhe:'3x 12 a 15 reps', badge:'', descanso:40, sets:3, video:'ex6.mp4', desc:'Eleve levemente os ombros contraindo o abdome.' },
-    { id:'ex-c3', nome:'3. Dead Bug (Inseto Morto)', detalhe:'2x 10 reps por lado', badge:'', descanso:40, sets:2, video:'ex17.mp4', desc:'Estenda braço e perna opostos mantendo a lombar.' },
-    { id:'ex-c4', nome:'4. Prancha Frontal', detalhe:'2x 20 a 30 seg', badge:'', descanso:40, sets:2, video:'ex18.mp4', desc:'Mantenha o corpo alinhado.' },
-    { id:'ex-c5', nome:'5. Abdominal Infra', detalhe:'2x 12 reps', badge:'', descanso:40, sets:2, video:'ex19.mp4', desc:'Eleve suavemente o quadril.' },
-    { id:'ex-c6', nome:'6. Prancha Lateral', detalhe:'2x 15 a 20 seg', badge:'', descanso:40, sets:2, video:'ex20.mp4', desc:'Corpo alinhado de lado.' },
-    { id:'ex-c7', nome:'7. Toque nos Calcanhares', detalhe:'2x 15 reps por lado', badge:'', descanso:40, sets:2, video:'ex21.mp4', desc:'Toque alternadamente cada calcanhar.' },
-    { id:'ex-c8', nome:'8. Escalador Lento', detalhe:'2x 20 reps', badge:'', descanso:40, sets:2, video:'ex22.mp4', desc:'Leve um joelho de cada vez com tronco estável.' }
+    { id:'ex-c1', nome:'1. Abdominal Bicicleta', detalhe:'3x 12 reps por lado', badge:'', descanso:40, sets:3, video:'ex16.mp4', youtube:'', desc:'Alterne cotovelo e joelho oposto sem puxar o pescoço.' },
+    { id:'ex-c2', nome:'2. Abdominal Supra Solo', detalhe:'3x 12 a 15 reps', badge:'', descanso:40, sets:3, video:'ex6.mp4', youtube:'', desc:'Eleve levemente os ombros contraindo o abdome.' },
+    { id:'ex-c3', nome:'3. Dead Bug (Inseto Morto)', detalhe:'2x 10 reps por lado', badge:'', descanso:40, sets:2, video:'ex17.mp4', youtube:'', desc:'Estenda braço e perna opostos mantendo a lombar.' },
+    { id:'ex-c4', nome:'4. Prancha Frontal', detalhe:'2x 20 a 30 seg', badge:'', descanso:40, sets:2, video:'ex18.mp4', youtube:'', desc:'Mantenha o corpo alinhado.' },
+    { id:'ex-c5', nome:'5. Abdominal Infra', detalhe:'2x 12 reps', badge:'', descanso:40, sets:2, video:'ex19.mp4', youtube:'', desc:'Eleve suavemente o quadril.' },
+    { id:'ex-c6', nome:'6. Prancha Lateral', detalhe:'2x 15 a 20 seg', badge:'', descanso:40, sets:2, video:'ex20.mp4', youtube:'', desc:'Corpo alinhado de lado.' },
+    { id:'ex-c7', nome:'7. Toque nos Calcanhares', detalhe:'2x 15 reps por lado', badge:'', descanso:40, sets:2, video:'ex21.mp4', youtube:'', desc:'Toque alternadamente cada calcanhar.' },
+    { id:'ex-c8', nome:'8. Escalador Lento', detalhe:'2x 20 reps', badge:'', descanso:40, sets:2, video:'ex22.mp4', youtube:'', desc:'Leve um joelho de cada vez com tronco estável.' }
   ]
 };
 
@@ -232,6 +236,12 @@ let restInterval = null, restDeadline = 0, activeRestExercise = null, workoutAud
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
+function getYouTubeId(url) {
+  if (!url) return '';
+  const m = String(url).match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+
 function renderWorkoutList(type, items){
   const listEl = document.getElementById('list' + type);
   const countEl = document.getElementById('count' + type);
@@ -239,20 +249,31 @@ function renderWorkoutList(type, items){
 
   const html = items.map(ex => {
     const dots = Array.from({length: ex.sets}, () => '<span class="set-dot"></span>').join('');
-    const media = ex.video
-      ? `<video class="exercise-thumb-video" autoplay loop muted playsinline onclick="openModal('${esc(ex.nome)}','${esc(ex.video)}','${esc(ex.desc)}')"><source src="${esc(ex.video)}" type="video/mp4"></video>`
-      : `<div class="exercise-thumb" onclick="openInfo('${esc(ex.nome)}','${esc(ex.desc)}')">▶</div>`;
+    const ytId = getYouTubeId(ex.youtube);
+    let media = '';
+    let clickAction = `openInfo('${esc(ex.nome)}','${esc(ex.desc)}')`;
+
+    if (ytId) {
+      clickAction = `openYoutubeModal('${esc(ex.nome)}','${esc(ex.youtube)}','${esc(ex.desc)}')`;
+      media = `<img class="exercise-thumb-video" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${esc(ex.nome)}" onclick="${clickAction}">`;
+    } else if (ex.video) {
+      clickAction = `openModal('${esc(ex.nome)}','${esc(ex.video)}','${esc(ex.desc)}')`;
+      media = `<video class="exercise-thumb-video" autoplay loop muted playsinline onclick="${clickAction}"><source src="${esc(ex.video)}" type="video/mp4"></video>`;
+    } else {
+      media = `<div class="exercise-thumb" onclick="${clickAction}">▶</div>`;
+    }
+
     const badge = ex.badge ? `<div class="badge-orig">${esc(ex.badge)}</div>` : '';
     return `
       <div class="exercise" id="${esc(ex.id)}">
         <input type="checkbox" class="chk" onchange="toggleCheck('${esc(ex.id)}')">
         ${media}
-        <div class="exercise-info" onclick="${ex.video ? `openModal('${esc(ex.nome)}','${esc(ex.video)}','${esc(ex.desc)}')` : `openInfo('${esc(ex.nome)}','${esc(ex.desc)}')`}">
+        <div class="exercise-info" onclick="${clickAction}">
           <b>${esc(ex.nome)}</b>
           <div class="muted"><b>${esc(ex.detalhe)}</b></div>
           ${badge}
           <div><button type="button" class="btn-timer-sm" onclick="event.stopPropagation();startGlobalTimer(${ex.descanso})">⏱ Descansar ${ex.descanso}s</button></div>
-          <div class="set-tracker" data-exercise="${esc(ex.id)}" data-total="${ex.sets}" onclick="event.stopPropagation()">
+          <div class="set-tracker" data-exercise="${esc(ex.id)}" data-total="${ex.sets}" data-rest="${ex.descanso}" onclick="event.stopPropagation()">
             <div class="set-tracker-top">
               <span class="set-count">Séries concluídas: <strong class="set-current">0</strong> de ${ex.sets}</span>
               <span class="muted">${ex.descanso}s de descanso</span>
@@ -299,7 +320,8 @@ async function carregarDadosSupabase(user){
         descanso: Number(e.descanso_seg || 50),
         sets: Number(e.series || 3),
         video: '',
-        desc: e.youtube_url ? `Link de referência: ${e.youtube_url}` : 'Exercício enviado pela professora.'
+        youtube: e.youtube_url || '',
+        desc: 'Toque no vídeo para ver a execução sem sair do app.'
       }));
       renderWorkoutList(letra, mapped);
     }
@@ -339,11 +361,12 @@ async function verificarSessao(){
 }
 
 function updateRecommendation(){
-  const rec = {
+  const map = {
     A: ['Treino A - Pernas & Abdômen', 'Foco em inferiores!', 'Iniciar Treino A'],
     B: ['Treino B - Membros Superiores', 'Foco em tronco e braços!', 'Iniciar Treino B'],
     C: ['Treino C - Abdome', 'Um treino dedicado ao abdome!', 'Iniciar Treino C']
-  }[nextWorkout] || rec?.A;
+  };
+  const rec = map[nextWorkout] || map.A;
   document.getElementById('recTitle').textContent = rec[0];
   document.getElementById('recDesc').textContent = 'Recomendado para hoje. ' + rec[1];
   document.getElementById('recBtn').textContent = rec[2];
@@ -394,91 +417,52 @@ function showPage(id, btn){
   const target = btn || document.querySelector('nav button[data-page="' + id + '"]');
   if (target) target.classList.add('active');
 }
-function openModal(title, videoSrc, desc){
+
+function openYoutubeModal(title, youtubeUrl, desc){
+  const id = getYouTubeId(youtubeUrl);
+  const iframe = document.getElementById('modalYoutube');
+  const video = document.getElementById('modalVideo');
   document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalDesc').textContent = desc || 'Execução de referência.';
+  video.pause(); video.style.display = 'none';
+  if (id) {
+    iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+    iframe.style.display = 'block';
+  } else {
+    iframe.src = ''; iframe.style.display = 'none';
+  }
+  document.getElementById('videoModal').classList.add('active');
+}
+
+function openModal(title, videoSrc, desc){
+  const iframe = document.getElementById('modalYoutube');
   const v = document.getElementById('modalVideo');
+  iframe.src = ''; iframe.style.display = 'none';
+  document.getElementById('modalTitle').textContent = title;
   v.style.display = 'block';
   document.getElementById('modalVideoSrc').src = videoSrc;
   v.load(); v.play().catch(()=>{});
   document.getElementById('modalDesc').textContent = desc;
   document.getElementById('videoModal').classList.add('active');
 }
+
 function openInfo(title, desc){
+  const iframe = document.getElementById('modalYoutube');
+  const v = document.getElementById('modalVideo');
+  iframe.src = ''; iframe.style.display = 'none';
+  v.pause(); v.style.display = 'none';
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalDesc').textContent = desc;
-  const v = document.getElementById('modalVideo'); v.pause(); v.style.display = 'none';
   document.getElementById('videoModal').classList.add('active');
 }
-function closeModal(){ document.getElementById('videoModal').classList.remove('active'); document.getElementById('modalVideo').pause(); }
+
+function closeModal(){
+  const iframe = document.getElementById('modalYoutube');
+  const v = document.getElementById('modalVideo');
+  iframe.src = ''; iframe.style.display = 'none';
+  v.pause();
+  document.getElementById('videoModal').classList.remove('active');
+}
 
 function prepareAudio(){
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  if (!workoutAudioContext) workoutAudioContext = new AC();
-  if (workoutAudioContext.state === 'suspended') workoutAudioContext.resume().catch(()=>{});
-}
-function playChime(){
-  if (!workoutAudioContext || workoutAudioContext.state !== 'running') return;
-  const now = workoutAudioContext.currentTime;
-  [659.25,783.99,987.77].forEach((freq, i) => {
-    const o = workoutAudioContext.createOscillator(), g = workoutAudioContext.createGain();
-    o.type='sine'; o.frequency.setValueAtTime(freq, now + i*0.18);
-    g.gain.setValueAtTime(0.0001, now + i*0.18);
-    g.gain.exponentialRampToValueAtTime(0.18, now + i*0.18 + 0.025);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.18 + 0.42);
-    o.connect(g); g.connect(workoutAudioContext.destination);
-    o.start(now + i*0.18); o.stop(now + i*0.18 + 0.44);
-  });
-}
-function paintSeries(id){
-  const t = document.querySelector('.set-tracker[data-exercise="' + id + '"]');
-  const row = document.getElementById(id);
-  if (!t || !row) return;
-  const total = Number(t.dataset.total || 3);
-  const done = Math.min(total, Math.max(0, Number(seriesProgress[id] || 0)));
-  t.querySelector('.set-current').textContent = done;
-  t.querySelectorAll('.set-dot').forEach((d, i) => d.classList.toggle('done', i < done));
-  row.classList.toggle('completed', done >= total);
-  const chk = row.querySelector('.chk'); if (chk) chk.checked = done >= total;
-  const btn = t.querySelector('.set-actions button:first-child');
-  btn.disabled = done >= total;
-  btn.textContent = done >= total ? '✓ Exercício concluído' : '✓ Concluir série';
-  btn.style.opacity = done >= total ? '.65' : '1';
-}
-function stopSeriesRest(){ clearInterval(restInterval); restInterval=null; activeRestExercise=null; document.getElementById('seriesRestBanner').classList.remove('active'); }
-function startSeriesRest(id){
-  stopSeriesRest(); activeRestExercise = id; restDeadline = Date.now() + 50000;
-  const update = () => {
-    const left = Math.max(0, Math.ceil((restDeadline - Date.now())/1000));
-    document.getElementById('seriesRestTime').textContent = '00:' + String(left).padStart(2,'0');
-    document.getElementById('seriesRestBanner').classList.add('active');
-    if (!left){ stopSeriesRest(); playChime(); if (navigator.vibrate) navigator.vibrate([200,100,200]); }
-  };
-  update(); restInterval = setInterval(update, 250);
-}
-function completeSet(id){
-  prepareAudio();
-  const t = document.querySelector('.set-tracker[data-exercise="' + id + '"]');
-  const total = t ? Number(t.dataset.total) : 3;
-  const done = Number(seriesProgress[id] || 0);
-  if (done >= total) return;
-  seriesProgress[id] = done + 1;
-  localStorage.setItem('seriesProgress', JSON.stringify(seriesProgress));
-  paintSeries(id);
-  if (seriesProgress[id] < total) startSeriesRest(id); else stopSeriesRest();
-}
-function undoSet(id){
-  const done = Number(seriesProgress[id] || 0);
-  if (!done) return;
-  if (activeRestExercise === id) stopSeriesRest();
-  seriesProgress[id] = done - 1;
-  localStorage.setItem('seriesProgress', JSON.stringify(seriesProgress));
-  paintSeries(id);
-}
-
-render();
-updateRecommendation();
-verificarSessao();
-</script>
-</body>
-</html>
+  const AC = window.AudioContext || window.webkitAudio
