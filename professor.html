@@ -132,9 +132,19 @@ async function verificarSessao(){
 }
 
 async function carregarAlunos(){
-  const { data } = await sb.from('perfis').select('id,nome,email,papel').eq('papel', 'aluno').order('nome');
+  const { data, error } = await sb
+    .from('perfis')
+    .select('id,nome,papel')
+    .eq('papel', 'aluno')
+    .order('nome');
   const sel = document.getElementById('alunoSelect');
-  sel.innerHTML = (data || []).map(a => `<option value="${esc(a.id)}">${esc(a.nome || a.email || a.id)}</option>`).join('');
+  if (error){
+    sel.innerHTML = '<option value="">Erro ao carregar alunos</option>';
+    return;
+  }
+  sel.innerHTML = (data || [])
+    .map(a => `<option value="${esc(a.id)}">${esc(a.nome || a.id)}</option>`)
+    .join('');
 }
 
 async function garantirFicha(alunoId, letra){
