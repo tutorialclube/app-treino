@@ -1,238 +1,484 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Seu espaço pessoal de treino.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>Meu Treino</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #0d0d0f;
-      --card: #17171b;
-      --card-2: #222228;
-      --yellow: #ffd400;
-      --yellow-dark: #d4b000;
-      --text: #f5f5f7;
-      --muted: #a1a1aa;
-      --border: #2e2e36;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .container { max-width: 640px; margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 2px solid var(--yellow);
-      padding-bottom: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    h1 { margin: 0; font-size: 1.35rem; color: var(--yellow); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      margin-bottom: 12px;
-      font-size: 0.95rem;
-    }
-    button {
-      background: var(--yellow);
-      color: #0d0d0f;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:hover { background: var(--yellow-dark); }
-    button.secondary {
-      background: transparent;
-      color: var(--yellow);
-      border: 1px solid var(--yellow);
-    }
-    .ex-card {
-      background: var(--card-2);
-      border-left: 4px solid var(--yellow);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .ex-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-    .video-link {
-      display: inline-block;
-      margin-top: 8px;
-      color: var(--yellow);
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .hidden { display: none; }
+    :root{--bg:#101010;--panel:#202020;--panel2:#292929;--yellow:#ffd21a;--muted:#aaa;--white:#f7f7f7;--green:#2ecc71}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--white);font:16px Arial,sans-serif}
+    .app{max-width:520px;margin:auto;min-height:100vh;padding:22px 18px 92px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 24px}
+    .brand{font-size:27px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--yellow)}
+    .header-actions{display:flex;align-items:center;gap:8px}
+    .link-btn{background:#252525;color:var(--yellow);border:1px solid #3c3c3c;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
+    .avatar{width:40px;height:40px;border-radius:50%;background:#303030;display:grid;place-items:center;color:var(--yellow);font-size:19px;font-weight:bold}
+    .hello{font-size:24px;font-weight:700;margin-bottom:6px}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+    h2{font-size:20px;margin:0 0 14px}
+    .card{background:var(--panel);border-radius:16px;padding:17px;margin-bottom:13px;border:1px solid #303030}
+    .row{display:flex;align-items:center;gap:12px;cursor:pointer}.tag{background:#3a310d;color:var(--yellow);font-weight:700;border-radius:9px;padding:8px 11px}
+    .grow{flex:1}.muted{color:var(--muted);font-size:13px;margin-top:4px}
+    .arrow{color:var(--yellow);font-size:24px}
+    button{border:0;border-radius:12px;padding:12px 16px;background:var(--yellow);color:#171717;font-weight:700;font-size:14px;cursor:pointer}
+    .secondary{background:#353535;color:var(--white)}.full{width:100%;margin-top:12px}
+    input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #3b3b3b;background:#161616;color:var(--white);font-size:15px;margin-top:6px}
+    label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+    .err{color:#ff6b6b;font-size:13px;margin-top:10px;min-height:18px}
+    .timer{font-size:38px;font-weight:800;text-align:center;margin:12px 0;color:var(--yellow);font-variant-numeric:tabular-nums}
+    .timer-controls{display:flex;gap:9px}.timer-controls button{flex:1}
+    nav{position:fixed;bottom:0;left:0;right:0;background:#181818;border-top:1px solid #333;display:flex;justify-content:center;gap:0;padding:10px 4px max(10px,env(safe-area-inset-bottom));z-index:10}
+    nav button{background:transparent;color:#aaa;border-radius:8px;padding:8px 12px;font-size:12px;flex:1;max-width:110px;border:none}
+    nav button.active{color:var(--yellow)} nav .ico{display:block;font-size:20px;margin-bottom:4px}
+    .page{display:none}.page.active{display:block}
+    .hidden{display:none!important}
+
+    .exercise{padding:14px 0;border-bottom:1px solid #383838;display:flex;gap:12px;align-items:flex-start}
+    .exercise:last-child{border:0}
+    .exercise.completed{opacity:0.45}
+    .exercise.completed .exercise-info b{text-decoration:line-through}
+    .chk{width:24px;height:24px;accent-color:var(--yellow);cursor:pointer;flex-shrink:0;margin-top:20px}
+    .exercise-thumb-video{width:65px;height:65px;border-radius:10px;object-fit:cover;background:#000;cursor:pointer;flex-shrink:0;border:1px solid #444}
+    .exercise-thumb{width:65px;height:65px;border-radius:10px;background:#303030;display:grid;place-items:center;font-size:24px;flex-shrink:0;border:1px solid #444;color:var(--yellow)}
+    .exercise-info{flex:1;cursor:pointer}
+    .badge-orig{background:#2a2a2a;color:#ffd21a;font-size:11px;padding:3px 8px;border-radius:6px;display:inline-block;margin-top:4px}
+    .btn-timer-sm{background:#353535;color:var(--yellow);font-size:12px;padding:6px 12px;margin-top:8px;border-radius:8px}
+
+    .recommendation-box{background:linear-gradient(135deg,#2a2408,#1a1a1a);border:1px solid #ffd21a;border-radius:16px;padding:16px;margin-bottom:20px}
+    .recommendation-box b{color:var(--yellow);font-size:17px}
+
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:100;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+    .modal.active{display:flex}
+    .modal-content{width:100%;max-width:420px;background:#202020;border-radius:20px;padding:16px;border:1px solid #444;text-align:center}
+    .modal-media{width:100%;height:300px;object-fit:contain;border-radius:14px;background:#101010}
+    .modal-title{font-size:18px;font-weight:700;margin:14px 0 6px;color:var(--yellow)}
+    .modal-desc{color:var(--muted);font-size:13px;margin-bottom:16px;text-align:left;line-height:1.4}
+    .close-btn{width:100%;padding:12px;background:#353535;color:white;border-radius:12px;font-weight:700}
+
+    .set-tracker{margin:10px 0 2px;padding:12px;background:#171717;border:1px solid #3b3b3b;border-radius:12px;cursor:default}
+    .set-tracker-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    .set-count{font-size:13px;color:#ddd}.set-count strong{color:var(--yellow);font-size:16px}
+    .set-dots{display:flex;gap:6px;margin:8px 0 10px}
+    .set-dot{flex:1;height:7px;border-radius:20px;background:#414141}
+    .set-dot.done{background:var(--green)}
+    .set-actions{display:flex;gap:8px}
+    .set-actions button{flex:1;padding:10px 8px;font-size:12px}
+    .set-undo{background:#353535;color:#eee}
+    .rest-banner{display:none;position:fixed;left:12px;right:12px;bottom:76px;z-index:20;max-width:496px;margin:auto;background:#25210e;border:1px solid var(--yellow);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px #0009}
+    .rest-banner.active{display:block}
+    .rest-banner-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .rest-banner-title{font-size:13px;color:#eee}.rest-banner-time{font-size:28px;font-weight:800;color:var(--yellow);font-variant-numeric:tabular-nums}
+    .rest-banner small{display:block;color:#bbb;margin-top:3px}
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>MEU TREINO</h1>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <a href="./professor.html" style="color:var(--yellow); font-size:0.9rem;">Painel do professor</a>
-        <button id="btnSair" class="secondary hidden" type="button">Sair</button>
-      </div>
-    </header>
+<div class="app">
+  <header>
+    <div class="brand">meu<span>treino</span></div>
+    <div class="header-actions">
+      <a class="link-btn" href="professor.html">Professor</a>
+      <button type="button" class="link-btn hidden" id="btnSair" onclick="sair()">Sair</button>
+      <div class="avatar" id="avatarLetter">A</div>
+    </div>
+  </header>
 
-    <section id="loginBox" class="card">
-      <h2 style="margin-top:0;">Entrar no treino</h2>
+  <!-- LOGIN SUPABASE -->
+  <section id="loginBox" class="card">
+    <h2 style="margin-bottom:6px">Entrar no treino</h2>
+    <div class="muted">Use a conta da aluna cadastrada no Supabase.</div>
+    <form onsubmit="entrar(event)">
       <label for="email">E-mail</label>
-      <input id="email" type="email" placeholder="aluna@teste.com" />
+      <input id="email" type="email" required placeholder="aluna@teste.com">
       <label for="senha">Senha</label>
-      <input id="senha" type="password" placeholder="Sua senha" />
-      <button id="btnLogin" type="button">Entrar</button>
-      <div id="loginMsg" class="muted" style="margin-top:8px; color:var(--yellow);"></div>
+      <input id="senha" type="password" required placeholder="••••••••">
+      <div class="err" id="loginErr"></div>
+      <button class="full" type="submit" id="btnEntrar">Entrar</button>
+    </form>
+  </section>
+
+  <!-- APP LOGADO -->
+  <div id="appBox" class="hidden">
+    <section id="home" class="page active">
+      <div class="hello" id="helloText">Olá, Aninha!</div>
+      <div class="sub" id="subText">Seu treino em casa com Halteres. 💛</div>
+
+      <div class="recommendation-box" id="recBox">
+        <div style="font-size:13px;color:#aaa;margin-bottom:4px">🎯 PRÓXIMO TREINO RECOMENDADO</div>
+        <b id="recTitle">Treino A - Pernas & Abdômen</b>
+        <div style="font-size:13px;color:#ddd;margin-top:4px" id="recDesc">Toque abaixo para iniciar sua rotina de hoje.</div>
+        <button class="full" style="margin-top:10px" id="recBtn" onclick="openRecommended()">Iniciar Treino A</button>
+      </div>
+
+      <h2>Meus treinos</h2>
+      <div id="fichasLista">
+        <div class="card"><div class="row" onclick="showPage('workoutA')"><div class="tag">A</div><div class="grow"><b>Treino A - Pernas</b><div class="muted" id="countA">7 exercícios</div></div><div class="arrow">›</div></div></div>
+        <div class="card"><div class="row" onclick="showPage('workoutB')"><div class="tag">B</div><div class="grow"><b>Treino B - Membros Superiores</b><div class="muted" id="countB">7 exercícios</div></div><div class="arrow">›</div></div></div>
+        <div class="card"><div class="row" onclick="showPage('workoutC')"><div class="tag">C</div><div class="grow"><b>Treino C - Abdome</b><div class="muted" id="countC">8 exercícios</div></div><div class="arrow">›</div></div></div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <b>⏱ Descanso Rápido (50s)</b>
+        <div class="timer" id="timer">00:50</div>
+        <div class="timer-controls">
+          <button class="secondary" onclick="adjust(-10)">−10s</button>
+          <button onclick="toggleTimer()" id="timerBtn">Iniciar</button>
+          <button class="secondary" onclick="adjust(10)">+10s</button>
+        </div>
+        <button class="secondary full" onclick="resetTimer()">Zerar cronômetro</button>
+      </div>
     </section>
 
-    <main id="treinoBox" class="hidden">
-      <div class="card">
-        <div id="boasVindas" style="font-weight:700; margin-bottom:10px;"></div>
-        <label for="selectFicha">Escolha a ficha</label>
-        <div style="display:flex; gap:8px;">
-          <select id="selectFicha" style="margin-bottom:0;">
-            <option value="A">Ficha A</option>
-            <option value="B">Ficha B</option>
-            <option value="C">Ficha C</option>
-          </select>
-          <button id="btnAtualizar" type="button">Atualizar</button>
-        </div>
-      </div>
+    <section id="workoutA" class="page">
+      <button class="secondary" onclick="showPage('home')">← Voltar</button>
+      <h2 style="margin-top:18px" id="titleA">Treino A: Pernas & Abdômen</h2>
+      <div class="card" id="listA"></div>
+    </section>
 
-      <div id="listaTreino" class="card">
-        <span class="muted">Carregando exercícios...</span>
-      </div>
-    </main>
+    <section id="workoutB" class="page">
+      <button class="secondary" onclick="showPage('home')">← Voltar</button>
+      <h2 style="margin-top:18px" id="titleB">Treino B: Membros Superiores</h2>
+      <div class="card" id="listB"></div>
+    </section>
+
+    <section id="workoutC" class="page">
+      <button class="secondary" onclick="showPage('home')">← Voltar</button>
+      <h2 style="margin-top:18px" id="titleC">Treino C: Abdome</h2>
+      <div class="card" id="listC"></div>
+    </section>
+
+    <section id="history" class="page">
+      <h2>Minha evolução</h2>
+      <div class="card"><b>Histórico</b><p class="muted" id="historyText">Aqui registraremos seus treinos concluídos!</p></div>
+    </section>
+
+    <section id="settings" class="page">
+      <h2>Ajustes</h2>
+      <div class="card"><b>Conta</b><p class="muted" id="userEmailInfo">—</p></div>
+      <div class="card"><b>Equipamento Cadastrado</b><p class="muted">Kit Halteres Ajustáveis + Barra</p></div>
+    </section>
   </div>
+</div>
 
-  <script>
-    const SUPABASE_URL = 'https://hvzpqehkkglftctpmbsx.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_tTaVNluv0HOIcvMhLoGsQQ_UVIA-IJQ';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+<div id="videoModal" class="modal">
+  <div class="modal-content">
+    <video id="modalVideo" class="modal-media" autoplay loop muted playsinline>
+      <source id="modalVideoSrc" src="" type="video/mp4">
+    </video>
+    <div id="modalTitle" class="modal-title">Nome do Exercício</div>
+    <div id="modalDesc" class="modal-desc">Descrição e instruções do movimento aqui.</div>
+    <button class="close-btn" onclick="closeModal()">Fechar Vídeo</button>
+  </div>
+</div>
 
-    let usuarioId = null;
-    let canalRealtime = null;
+<div class="rest-banner" id="seriesRestBanner" aria-live="polite">
+  <div class="rest-banner-row">
+    <div><div class="rest-banner-title" id="seriesRestTitle">Descanso entre séries</div><small id="seriesRestHint">Prepare-se para a próxima série</small></div>
+    <div class="rest-banner-time" id="seriesRestTime">00:50</div>
+  </div>
+</div>
 
-    const el = (id) => document.getElementById(id);
+<nav class="hidden" id="bottomNav">
+  <button class="active" data-page="home" onclick="showPage('home',this)"><span class="ico">⌂</span>Início</button>
+  <button data-page="workoutA" onclick="showPage('workoutA',this)"><span class="ico">🏋</span>Treinos</button>
+  <button data-page="history" onclick="showPage('history',this)"><span class="ico">▥</span>Evolução</button>
+  <button data-page="settings" onclick="showPage('settings',this)"><span class="ico">⚙</span>Ajustes</button>
+</nav>
 
-    async function iniciar() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) {
-        el('loginBox').classList.remove('hidden');
-        el('treinoBox').classList.add('hidden');
-        el('btnSair').classList.add('hidden');
-        return;
-      }
+<script>
+const SUPABASE_URL = 'https://hvzpqehkkglftctpmbsx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_tTaVNluv0HOIcvMhLoGsQQ_UVIA-IJQ';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      usuarioId = session.user.id;
-      const { data: perfil } = await sb.from('perfis').select('nome').eq('id', usuarioId).single();
-      el('boasVindas').textContent = `Olá, ${perfil?.nome || 'Aluna'}!`;
+const FALLBACK_WORKOUTS = {
+  A: [
+    { id:'ex-a1', nome:'1. Agachamento com Barra', detalhe:'3x 12 a 15 reps', badge:'Substitui: Agachamento Smith', descanso:50, sets:3, video:'ex1.mp4', desc:'Mantenha a coluna reta, pés alinhados com os ombros e desça até formar 90 graus nos joelhos.' },
+    { id:'ex-a2', nome:'2. Afundo com Halteres', detalhe:'3x 12 reps', badge:'Substitui: Leg Press 45', descanso:50, sets:3, video:'ex2.mp4', desc:'Dê um passo à frente segurando um halter em cada mão.' },
+    { id:'ex-a3', nome:'3. Agachamento Búlgaro', detalhe:'3x 8 a 10 reps', badge:'Substitui: Cadeira Extensora', descanso:50, sets:3, video:'ex3.mp4', desc:'Apoie o pé de trás numa cadeira e faça a flexão da perna da frente.' },
+    { id:'ex-a4', nome:'4. Elevação Pélvica', detalhe:'3x 12 reps', badge:'Original: Elevação Pélvica', descanso:50, sets:3, video:'ex4.mp4', desc:'Apoie as costas no sofá e eleve contraindo os glúteos.' },
+    { id:'ex-a5', nome:'5. Stiff com Halteres', detalhe:'3x 12 a 15 reps', badge:'Substitui: Mesa Flexora', descanso:50, sets:3, video:'ex5.mp4', desc:'Empurre o quadril para trás mantendo a coluna reta.' },
+    { id:'ex-a7', nome:'6. Glúteo 4 Apoios com Halter', detalhe:'3x 12 a 15 reps', badge:'Substitui: Glúteo Polia', descanso:50, sets:3, video:'ex7.mp4', desc:'Em 4 apoios, encaixe um halter na dobra do joelho e eleve a perna.' },
+    { id:'ex-a8', nome:'7. Abdução Deitada de Lado', detalhe:'3x 12 a 15 reps', badge:'Substitui: Abdução Polia', descanso:50, sets:3, video:'ex8.mp4', desc:'Eleve a perna estendida com controle.' }
+  ],
+  B: [
+    { id:'ex-b1', nome:'1. Remada Curvada (Costas)', detalhe:'3x 15 reps', badge:'Substitui: Puxada Polia Romana', descanso:45, sets:3, video:'ex9.mp4', desc:'Tronco inclinado, puxe em direção ao abdômen.' },
+    { id:'ex-b2', nome:'2. Remada Unilateral (Serrote)', detalhe:'3x 15 reps', badge:'Substitui: Remada Máquina Neutra', descanso:45, sets:3, video:'ex10.mp4', desc:'Puxe o halter rente ao corpo.' },
+    { id:'ex-b3', nome:'3. Supino Reto com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Supino Máquina', descanso:50, sets:3, video:'ex11.mp4', desc:'Empurre os halteres alinhados com o peito.' },
+    { id:'ex-b4', nome:'4. Crucifixo com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Peck Deck', descanso:50, sets:3, video:'ex12.mp4', desc:'Abra e feche os braços com leve flexão.' },
+    { id:'ex-b5', nome:'5. Tríceps Testa com Halteres', detalhe:'3x 15 reps', badge:'Substitui: Tríceps Polia Corda', descanso:50, sets:3, video:'ex13.mp4', desc:'Desça os halteres em direção à testa.' },
+    { id:'ex-b6', nome:'6. Elevação Lateral (Ombros)', detalhe:'3x 15 reps', badge:'Substitui: Elevação Múltipla', descanso:45, sets:3, video:'ex14.mp4', desc:'Eleve os braços até a altura dos ombros.' },
+    { id:'ex-b7', nome:'7. Rosca Concentrada / Direta', detalhe:'3x 15 reps', badge:'Substitui: Rosca Concentrada', descanso:50, sets:3, video:'ex15.mp4', desc:'Flexione os braços com firmeza.' }
+  ],
+  C: [
+    { id:'ex-c1', nome:'1. Abdominal Bicicleta', detalhe:'3x 12 reps por lado', badge:'', descanso:40, sets:3, video:'ex16.mp4', desc:'Alterne cotovelo e joelho oposto sem puxar o pescoço.' },
+    { id:'ex-c2', nome:'2. Abdominal Supra Solo', detalhe:'3x 12 a 15 reps', badge:'', descanso:40, sets:3, video:'ex6.mp4', desc:'Eleve levemente os ombros contraindo o abdome.' },
+    { id:'ex-c3', nome:'3. Dead Bug (Inseto Morto)', detalhe:'2x 10 reps por lado', badge:'', descanso:40, sets:2, video:'ex17.mp4', desc:'Estenda braço e perna opostos mantendo a lombar.' },
+    { id:'ex-c4', nome:'4. Prancha Frontal', detalhe:'2x 20 a 30 seg', badge:'', descanso:40, sets:2, video:'ex18.mp4', desc:'Mantenha o corpo alinhado.' },
+    { id:'ex-c5', nome:'5. Abdominal Infra', detalhe:'2x 12 reps', badge:'', descanso:40, sets:2, video:'ex19.mp4', desc:'Eleve suavemente o quadril.' },
+    { id:'ex-c6', nome:'6. Prancha Lateral', detalhe:'2x 15 a 20 seg', badge:'', descanso:40, sets:2, video:'ex20.mp4', desc:'Corpo alinhado de lado.' },
+    { id:'ex-c7', nome:'7. Toque nos Calcanhares', detalhe:'2x 15 reps por lado', badge:'', descanso:40, sets:2, video:'ex21.mp4', desc:'Toque alternadamente cada calcanhar.' },
+    { id:'ex-c8', nome:'8. Escalador Lento', detalhe:'2x 20 reps', badge:'', descanso:40, sets:2, video:'ex22.mp4', desc:'Leve um joelho de cada vez com tronco estável.' }
+  ]
+};
 
-      el('loginBox').classList.add('hidden');
-      el('treinoBox').classList.remove('hidden');
-      el('btnSair').classList.remove('hidden');
+let seconds = 50, interval = null;
+const timerEl = document.getElementById('timer'), timerBtn = document.getElementById('timerBtn');
+let nextWorkout = localStorage.getItem('nextWorkout') || 'A';
+const seriesProgress = JSON.parse(localStorage.getItem('seriesProgress') || '{}');
+let restInterval = null, restDeadline = 0, activeRestExercise = null, workoutAudioContext = null;
 
-      await carregarTreino();
-      assinarAtualizacoes();
-    }
+function esc(s){ return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
-    async function carregarTreino() {
-      const codigo = el('selectFicha').value;
-      el('listaTreino').innerHTML = '<span class="muted">Buscando ficha...</span>';
+function renderWorkoutList(type, items){
+  const listEl = document.getElementById('list' + type);
+  const countEl = document.getElementById('count' + type);
+  if (countEl) countEl.textContent = items.length + ' exercícios';
 
-      const { data: ficha } = await sb
-        .from('fichas')
-        .select('id, atualizada_em')
-        .eq('aluno_id', usuarioId)
-        .eq('codigo', codigo)
-        .maybeSingle();
-
-      if (!ficha) {
-        el('listaTreino').innerHTML = `<span class="muted">A ficha ${codigo} ainda não foi montada pelo professor.</span>`;
-        return;
-      }
-
-      const { data: exercicios, error } = await sb
-        .from('exercicios')
-        .select('*')
-        .eq('ficha_id', ficha.id)
-        .order('ordem', { ascending: true });
-
-      if (error) {
-        el('listaTreino').innerHTML = `<span class="muted">Erro: ${error.message}</span>`;
-        return;
-      }
-
-      if (!exercicios.length) {
-        el('listaTreino').innerHTML = `<span class="muted">Nenhum exercício cadastrado na ficha ${codigo}.</span>`;
-        return;
-      }
-
-      el('listaTreino').innerHTML = exercicios.map((ex, i) => `
-        <div class="ex-card">
-          <div class="ex-title">${i + 1}. ${ex.nome}</div>
-          <div class="muted">${ex.series} séries • ${ex.repeticoes} repetições • ${ex.carga_kg} kg • Descanso: ${ex.descanso_seg}s</div>
-          ${ex.video_url ? `<a class="video-link" href="${ex.video_url}" target="_blank" rel="noopener">Assistir vídeo no YouTube</a>` : ''}
+  const html = items.map(ex => {
+    const dots = Array.from({length: ex.sets}, () => '<span class="set-dot"></span>').join('');
+    const media = ex.video
+      ? `<video class="exercise-thumb-video" autoplay loop muted playsinline onclick="openModal('${esc(ex.nome)}','${esc(ex.video)}','${esc(ex.desc)}')"><source src="${esc(ex.video)}" type="video/mp4"></video>`
+      : `<div class="exercise-thumb" onclick="openInfo('${esc(ex.nome)}','${esc(ex.desc)}')">▶</div>`;
+    const badge = ex.badge ? `<div class="badge-orig">${esc(ex.badge)}</div>` : '';
+    return `
+      <div class="exercise" id="${esc(ex.id)}">
+        <input type="checkbox" class="chk" onchange="toggleCheck('${esc(ex.id)}')">
+        ${media}
+        <div class="exercise-info" onclick="${ex.video ? `openModal('${esc(ex.nome)}','${esc(ex.video)}','${esc(ex.desc)}')` : `openInfo('${esc(ex.nome)}','${esc(ex.desc)}')`}">
+          <b>${esc(ex.nome)}</b>
+          <div class="muted"><b>${esc(ex.detalhe)}</b></div>
+          ${badge}
+          <div><button type="button" class="btn-timer-sm" onclick="event.stopPropagation();startGlobalTimer(${ex.descanso})">⏱ Descansar ${ex.descanso}s</button></div>
+          <div class="set-tracker" data-exercise="${esc(ex.id)}" data-total="${ex.sets}" onclick="event.stopPropagation()">
+            <div class="set-tracker-top">
+              <span class="set-count">Séries concluídas: <strong class="set-current">0</strong> de ${ex.sets}</span>
+              <span class="muted">${ex.descanso}s de descanso</span>
+            </div>
+            <div class="set-dots">${dots}</div>
+            <div class="set-actions">
+              <button type="button" onclick="event.stopPropagation();completeSet('${esc(ex.id)}')">✓ Concluir série</button>
+              <button type="button" class="set-undo" onclick="event.stopPropagation();undoSet('${esc(ex.id)}')">↶ Desfazer</button>
+            </div>
+          </div>
         </div>
-      `).join('');
+      </div>`;
+  }).join('') + `<button class="full" style="background:var(--green);color:#fff;margin-top:20px" onclick="finishWorkout('${type}')">✨ Finalizar Treino ${type}</button>`;
+
+  listEl.innerHTML = html;
+  listEl.querySelectorAll('.set-tracker').forEach(t => paintSeries(t.dataset.exercise));
+}
+
+function renderAllFallbacks(){
+  renderWorkoutList('A', FALLBACK_WORKOUTS.A);
+  renderWorkoutList('B', FALLBACK_WORKOUTS.B);
+  renderWorkoutList('C', FALLBACK_WORKOUTS.C);
+}
+
+async function carregarDadosSupabase(user){
+  document.getElementById('userEmailInfo').textContent = user.email;
+  const { data: perfil } = await sb.from('perfis').select('nome,papel').eq('id', user.id).maybeSingle();
+  const nome = (perfil && perfil.nome) ? perfil.nome : user.email.split('@')[0];
+  document.getElementById('helloText').textContent = `Olá, ${nome}!`;
+  document.getElementById('avatarLetter').textContent = nome.trim().charAt(0).toUpperCase() || 'A';
+
+  const { data: fichas } = await sb.from('fichas').select('id,titulo,letra').eq('aluno_id', user.id);
+  if (!fichas || !fichas.length) return;
+
+  for (const f of fichas){
+    const letra = ['A','B','C'].includes((f.letra || '').toUpperCase()) ? f.letra.toUpperCase() : 'A';
+    const { data: exs } = await sb.from('exercicios').select('*').eq('ficha_id', f.id).order('ordem', { ascending: true });
+    if (exs && exs.length){
+      const mapped = exs.map((e, i) => ({
+        id: `db-${f.id}-${e.id || i}`,
+        nome: `${i + 1}. ${e.nome}`,
+        detalhe: `${e.series || 3}x ${e.repeticoes || '12'} • ${e.carga_kg || 0} kg`,
+        badge: e.youtube_url ? 'Vídeo no YouTube' : '',
+        descanso: Number(e.descanso_seg || 50),
+        sets: Number(e.series || 3),
+        video: '',
+        desc: e.youtube_url ? `Link de referência: ${e.youtube_url}` : 'Exercício enviado pela professora.'
+      }));
+      renderWorkoutList(letra, mapped);
     }
+  }
+}
 
-    function assinarAtualizacoes() {
-      if (canalRealtime) sb.removeChannel(canalRealtime);
-      canalRealtime = sb
-        .channel('exercicios-aluno')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'exercicios' }, () => {
-          carregarTreino();
-        })
-        .subscribe();
-    }
+async function entrar(e){
+  e.preventDefault();
+  const errEl = document.getElementById('loginErr');
+  const btn = document.getElementById('btnEntrar');
+  errEl.textContent = ''; btn.disabled = true; btn.textContent = 'Entrando...';
+  const { error } = await sb.auth.signInWithPassword({
+    email: document.getElementById('email').value.trim(),
+    password: document.getElementById('senha').value
+  });
+  btn.disabled = false; btn.textContent = 'Entrar';
+  if (error){ errEl.textContent = 'Erro: ' + error.message; return; }
+  await verificarSessao();
+}
 
-    el('btnLogin').addEventListener('click', async () => {
-      el('loginMsg').textContent = 'Entrando...';
-      const { error } = await sb.auth.signInWithPassword({
-        email: el('email').value.trim(),
-        password: el('senha').value
-      });
-      if (error) {
-        el('loginMsg').textContent = 'Erro: ' + error.message;
-        return;
-      }
-      el('loginMsg').textContent = '';
-      await iniciar();
-    });
+async function sair(){
+  await sb.auth.signOut();
+  await verificarSessao();
+}
 
-    el('btnSair').addEventListener('click', async () => {
-      await sb.auth.signOut();
-      iniciar();
-    });
+async function verificarSessao(){
+  const { data: { session } } = await sb.auth.getSession();
+  const logged = !!session;
+  document.getElementById('loginBox').classList.toggle('hidden', logged);
+  document.getElementById('appBox').classList.toggle('hidden', !logged);
+  document.getElementById('bottomNav').classList.toggle('hidden', !logged);
+  document.getElementById('btnSair').classList.toggle('hidden', !logged);
+  if (logged){
+    renderAllFallbacks();
+    await carregarDadosSupabase(session.user);
+  }
+}
 
-    el('btnAtualizar').addEventListener('click', carregarTreino);
-    el('selectFicha').addEventListener('change', carregarTreino);
+function updateRecommendation(){
+  const rec = {
+    A: ['Treino A - Pernas & Abdômen', 'Foco em inferiores!', 'Iniciar Treino A'],
+    B: ['Treino B - Membros Superiores', 'Foco em tronco e braços!', 'Iniciar Treino B'],
+    C: ['Treino C - Abdome', 'Um treino dedicado ao abdome!', 'Iniciar Treino C']
+  }[nextWorkout] || rec?.A;
+  document.getElementById('recTitle').textContent = rec[0];
+  document.getElementById('recDesc').textContent = 'Recomendado para hoje. ' + rec[1];
+  document.getElementById('recBtn').textContent = rec[2];
+}
+function openRecommended(){ showPage('workout' + nextWorkout); }
 
-    iniciar();
-  </script>
+function resetWorkoutProgress(type){
+  document.querySelectorAll('#workout' + type + ' .set-tracker').forEach(t => {
+    delete seriesProgress[t.dataset.exercise];
+    paintSeries(t.dataset.exercise);
+  });
+  localStorage.setItem('seriesProgress', JSON.stringify(seriesProgress));
+  stopSeriesRest();
+}
+
+function finishWorkout(type){
+  alert('Parabéns! Treino ' + type + ' concluído.');
+  resetWorkoutProgress(type);
+  const order = ['A','B','C'];
+  nextWorkout = order[(order.indexOf(type) + 1) % order.length];
+  localStorage.setItem('nextWorkout', nextWorkout);
+  updateRecommendation();
+  showPage('home');
+}
+
+function toggleCheck(id){
+  const row = document.getElementById(id);
+  row.classList.toggle('completed', row.querySelector('.chk').checked);
+}
+
+function render(){ timerEl.textContent = String(Math.floor(seconds/60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0'); }
+function adjust(n){ seconds = Math.max(0, seconds + n); render(); }
+function resetTimer(d=50){ clearInterval(interval); interval=null; seconds=d; timerBtn.textContent='Iniciar'; render(); }
+function toggleTimer(){
+  if (interval){ clearInterval(interval); interval=null; timerBtn.textContent='Continuar'; return; }
+  if (!seconds) seconds = 50;
+  timerBtn.textContent = 'Pausar';
+  interval = setInterval(() => {
+    seconds = Math.max(0, seconds - 1); render();
+    if (!seconds){ clearInterval(interval); interval=null; timerBtn.textContent='Iniciar'; if (navigator.vibrate) navigator.vibrate([200,100,200]); }
+  }, 1000);
+}
+function startGlobalTimer(sec){ showPage('home'); resetTimer(sec); toggleTimer(); }
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  const target = btn || document.querySelector('nav button[data-page="' + id + '"]');
+  if (target) target.classList.add('active');
+}
+function openModal(title, videoSrc, desc){
+  document.getElementById('modalTitle').textContent = title;
+  const v = document.getElementById('modalVideo');
+  v.style.display = 'block';
+  document.getElementById('modalVideoSrc').src = videoSrc;
+  v.load(); v.play().catch(()=>{});
+  document.getElementById('modalDesc').textContent = desc;
+  document.getElementById('videoModal').classList.add('active');
+}
+function openInfo(title, desc){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalDesc').textContent = desc;
+  const v = document.getElementById('modalVideo'); v.pause(); v.style.display = 'none';
+  document.getElementById('videoModal').classList.add('active');
+}
+function closeModal(){ document.getElementById('videoModal').classList.remove('active'); document.getElementById('modalVideo').pause(); }
+
+function prepareAudio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!workoutAudioContext) workoutAudioContext = new AC();
+  if (workoutAudioContext.state === 'suspended') workoutAudioContext.resume().catch(()=>{});
+}
+function playChime(){
+  if (!workoutAudioContext || workoutAudioContext.state !== 'running') return;
+  const now = workoutAudioContext.currentTime;
+  [659.25,783.99,987.77].forEach((freq, i) => {
+    const o = workoutAudioContext.createOscillator(), g = workoutAudioContext.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(freq, now + i*0.18);
+    g.gain.setValueAtTime(0.0001, now + i*0.18);
+    g.gain.exponentialRampToValueAtTime(0.18, now + i*0.18 + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + i*0.18 + 0.42);
+    o.connect(g); g.connect(workoutAudioContext.destination);
+    o.start(now + i*0.18); o.stop(now + i*0.18 + 0.44);
+  });
+}
+function paintSeries(id){
+  const t = document.querySelector('.set-tracker[data-exercise="' + id + '"]');
+  const row = document.getElementById(id);
+  if (!t || !row) return;
+  const total = Number(t.dataset.total || 3);
+  const done = Math.min(total, Math.max(0, Number(seriesProgress[id] || 0)));
+  t.querySelector('.set-current').textContent = done;
+  t.querySelectorAll('.set-dot').forEach((d, i) => d.classList.toggle('done', i < done));
+  row.classList.toggle('completed', done >= total);
+  const chk = row.querySelector('.chk'); if (chk) chk.checked = done >= total;
+  const btn = t.querySelector('.set-actions button:first-child');
+  btn.disabled = done >= total;
+  btn.textContent = done >= total ? '✓ Exercício concluído' : '✓ Concluir série';
+  btn.style.opacity = done >= total ? '.65' : '1';
+}
+function stopSeriesRest(){ clearInterval(restInterval); restInterval=null; activeRestExercise=null; document.getElementById('seriesRestBanner').classList.remove('active'); }
+function startSeriesRest(id){
+  stopSeriesRest(); activeRestExercise = id; restDeadline = Date.now() + 50000;
+  const update = () => {
+    const left = Math.max(0, Math.ceil((restDeadline - Date.now())/1000));
+    document.getElementById('seriesRestTime').textContent = '00:' + String(left).padStart(2,'0');
+    document.getElementById('seriesRestBanner').classList.add('active');
+    if (!left){ stopSeriesRest(); playChime(); if (navigator.vibrate) navigator.vibrate([200,100,200]); }
+  };
+  update(); restInterval = setInterval(update, 250);
+}
+function completeSet(id){
+  prepareAudio();
+  const t = document.querySelector('.set-tracker[data-exercise="' + id + '"]');
+  const total = t ? Number(t.dataset.total) : 3;
+  const done = Number(seriesProgress[id] || 0);
+  if (done >= total) return;
+  seriesProgress[id] = done + 1;
+  localStorage.setItem('seriesProgress', JSON.stringify(seriesProgress));
+  paintSeries(id);
+  if (seriesProgress[id] < total) startSeriesRest(id); else stopSeriesRest();
+}
+function undoSet(id){
+  const done = Number(seriesProgress[id] || 0);
+  if (!done) return;
+  if (activeRestExercise === id) stopSeriesRest();
+  seriesProgress[id] = done - 1;
+  localStorage.setItem('seriesProgress', JSON.stringify(seriesProgress));
+  paintSeries(id);
+}
+
+render();
+updateRecommendation();
+verificarSessao();
+</script>
 </body>
 </html>
