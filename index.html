@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Treino</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --card: #17171b;
+      --card-2: #222228;
+      --yellow: #ffd400;
+      --yellow-dark: #d4b000;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --border: #2e2e36;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid var(--yellow);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--yellow); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    button {
+      background: var(--yellow);
+      color: #0d0d0f;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--yellow-dark); }
+    button.secondary {
+      background: transparent;
+      color: var(--yellow);
+      border: 1px solid var(--yellow);
+    }
+    .ex-card {
+      background: var(--card-2);
+      border-left: 4px solid var(--yellow);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .ex-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .video-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--yellow);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>MEU TREINO</h1>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <a href="./professor.html" style="color:var(--yellow); font-size:0.9rem;">Painel do professor</a>
+        <button id="btnSair" class="secondary hidden" type="button">Sair</button>
+      </div>
+    </header>
+
+    <section id="loginBox" class="card">
+      <h2 style="margin-top:0;">Entrar no treino</h2>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" placeholder="aluna@teste.com" />
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" placeholder="Sua senha" />
+      <button id="btnLogin" type="button">Entrar</button>
+      <div id="loginMsg" class="muted" style="margin-top:8px; color:var(--yellow);"></div>
+    </section>
+
+    <main id="treinoBox" class="hidden">
+      <div class="card">
+        <div id="boasVindas" style="font-weight:700; margin-bottom:10px;"></div>
+        <label for="selectFicha">Escolha a ficha</label>
+        <div style="display:flex; gap:8px;">
+          <select id="selectFicha" style="margin-bottom:0;">
+            <option value="A">Ficha A</option>
+            <option value="B">Ficha B</option>
+            <option value="C">Ficha C</option>
+          </select>
+          <button id="btnAtualizar" type="button">Atualizar</button>
+        </div>
+      </div>
+
+      <div id="listaTreino" class="card">
+        <span class="muted">Carregando exercícios...</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'COLE_AQUI_A_PROJECT_URL';
+    const SUPABASE_ANON_KEY = 'COLE_AQUI_A_ANON_KEY';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let usuarioId = null;
+    let canalRealtime = null;
+
+    const el = (id) => document.getElementById(id);
+
+    async function iniciar() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        el('loginBox').classList.remove('hidden');
+        el('treinoBox').classList.add('hidden');
+        el('btnSair').classList.add('hidden');
+        return;
+      }
+
+      usuarioId = session.user.id;
+      const { data: perfil } = await sb.from('perfis').select('nome').eq('id', usuarioId).single();
+      el('boasVindas').textContent = `Olá, ${perfil?.nome || 'Aluna'}!`;
+
+      el('loginBox').classList.add('hidden');
+      el('treinoBox').classList.remove('hidden');
+      el('btnSair').classList.remove('hidden');
+
+      await carregarTreino();
+      assinarAtualizacoes();
+    }
+
+    async function carregarTreino() {
+      const codigo = el('selectFicha').value;
+      el('listaTreino').innerHTML = '<span class="muted">Buscando ficha...</span>';
+
+      const { data: ficha } = await sb
+        .from('fichas')
+        .select('id, atualizada_em')
+        .eq('aluno_id', usuarioId)
+        .eq('codigo', codigo)
+        .maybeSingle();
+
+      if (!ficha) {
+        el('listaTreino').innerHTML = `<span class="muted">A ficha ${codigo} ainda não foi montada pelo professor.</span>`;
+        return;
+      }
+
+      const { data: exercicios, error } = await sb
+        .from('exercicios')
+        .select('*')
+        .eq('ficha_id', ficha.id)
+        .order('ordem', { ascending: true });
+
+      if (error) {
+        el('listaTreino').innerHTML = `<span class="muted">Erro: ${error.message}</span>`;
+        return;
+      }
+
+      if (!exercicios.length) {
+        el('listaTreino').innerHTML = `<span class="muted">Nenhum exercício cadastrado na ficha ${codigo}.</span>`;
+        return;
+      }
+
+      el('listaTreino').innerHTML = exercicios.map((ex, i) => `
+        <div class="ex-card">
+          <div class="ex-title">${i + 1}. ${ex.nome}</div>
+          <div class="muted">${ex.series} séries • ${ex.repeticoes} repetições • ${ex.carga_kg} kg • Descanso: ${ex.descanso_seg}s</div>
+          ${ex.video_url ? `<a class="video-link" href="${ex.video_url}" target="_blank" rel="noopener">Assistir vídeo no YouTube</a>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function assinarAtualizacoes() {
+      if (canalRealtime) sb.removeChannel(canalRealtime);
+      canalRealtime = sb
+        .channel('exercicios-aluno')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'exercicios' }, () => {
+          carregarTreino();
+        })
+        .subscribe();
+    }
+
+    el('btnLogin').addEventListener('click', async () => {
+      el('loginMsg').textContent = 'Entrando...';
+      const { error } = await sb.auth.signInWithPassword({
+        email: el('email').value.trim(),
+        password: el('senha').value
+      });
+      if (error) {
+        el('loginMsg').textContent = 'Erro: ' + error.message;
+        return;
+      }
+      el('loginMsg').textContent = '';
+      await iniciar();
+    });
+
+    el('btnSair').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      iniciar();
+    });
+
+    el('btnAtualizar').addEventListener('click', carregarTreino);
+    el('selectFicha').addEventListener('change', carregarTreino);
+
+    iniciar();
+  </script>
+</body>
+</html>
