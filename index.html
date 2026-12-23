@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
   <meta name="description" content="Seu espaço pessoal de treino.">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>Meu Treino</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -263,14 +261,16 @@ async function carregarDadosSupabase(user){
   renderWorkoutList('B', []);
   renderWorkoutList('C', []);
 
-  const { data: fichas } = await sb.from('fichas').select('id,titulo,letra').eq('aluno_id', user.id);
-  if (!fichas || !fichas.length) return;
+  const { data: fichas, error: errFichas } = await sb.from('fichas').select('*').eq('aluno_id', user.id);
+  if (errFichas || !fichas || !fichas.length) return;
 
   for (const f of fichas){
-    const letra = ['A','B','C'].includes((f.letra || '').toUpperCase()) ? f.letra.toUpperCase() : 'A';
-    if (f.titulo){
-      document.getElementById('label' + letra).textContent = f.titulo;
-      document.getElementById('title' + letra).textContent = f.titulo;
+    const letraRaw = String(f.letra || f.codigo || f.titulo || f.nome || 'A').toUpperCase();
+    const letra = ['A','B','C'].find(l => letraRaw.includes(l)) || 'A';
+    const titulo = f.titulo || f.nome;
+    if (titulo){
+      document.getElementById('label' + letra).textContent = titulo;
+      document.getElementById('title' + letra).textContent = titulo;
     }
     const { data: exs } = await sb.from('exercicios').select('*').eq('ficha_id', f.id).order('ordem', { ascending: true });
     renderWorkoutList(letra, exs || []);
