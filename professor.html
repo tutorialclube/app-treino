@@ -142,13 +142,13 @@ async function garantirFicha(alunoId, letra){
   const { data: linhas, error: errSel } = await sb.from('fichas').select('*').eq('aluno_id', alunoId);
   if (errSel) throw new Error('SELECT fichas: ' + errSel.message);
 
-  const encontrada = (linhas || []).find(f => String(f.letra || f.codigo || f.titulo || '').toUpperCase().includes(letra));
+  const encontrada = (linhas || []).find(f => String(f.codigo || f.letra || f.titulo || f.nome || '').toUpperCase().includes(letra));
   if (encontrada) return encontrada.id;
 
   const tentativas = [
-    { aluno_id: alunoId, letra, titulo: 'Treino ' + letra },
-    { aluno_id: alunoId, letra, nome: 'Treino ' + letra },
-    { aluno_id: alunoId, letra }
+    { aluno_id: alunoId, codigo: letra },
+    { aluno_id: alunoId, codigo: letra, titulo: 'Treino ' + letra },
+    { aluno_id: alunoId, codigo: letra, nome: 'Treino ' + letra }
   ];
 
   let ultimoErro = '';
@@ -159,7 +159,6 @@ async function garantirFicha(alunoId, letra){
   }
   throw new Error('INSERT fichas: ' + ultimoErro);
 }
-
 async function carregarFicha(){
   const alunoId = document.getElementById('alunoSelect').value;
   const letra = document.getElementById('letraSelect').value;
