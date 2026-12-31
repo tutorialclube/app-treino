@@ -24,7 +24,7 @@
     .arrow{color:var(--yellow);font-size:24px}
     button{border:0;border-radius:12px;padding:12px 16px;background:var(--yellow);color:#171717;font-weight:700;font-size:14px;cursor:pointer}
     .secondary{background:#353535;color:var(--white)}.full{width:100%;margin-top:12px}
-    input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #3b3b3b;background:#161616;color:var(--white);font-size:15px;margin-top:6px}
+    input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #3b3b3b;background:#161616;color:var(--white);font-size:14px;margin-top:6px}
     label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
     .err{color:#ff6b6b;font-size:13px;margin-top:10px;min-height:18px}
     .timer{font-size:38px;font-weight:800;text-align:center;margin:12px 0;color:var(--yellow);font-variant-numeric:tabular-nums}
@@ -42,8 +42,17 @@
     .exercise-thumb-video{width:65px;height:65px;border-radius:10px;object-fit:cover;background:#000;cursor:pointer;flex-shrink:0;border:1px solid #444}
     .exercise-thumb{width:65px;height:65px;border-radius:10px;background:#303030;display:grid;place-items:center;font-size:24px;flex-shrink:0;border:1px solid #444;color:var(--yellow);cursor:pointer}
     .exercise-info{flex:1;cursor:pointer}
-    .badge-orig{background:#2a2a2a;color:#ffd21a;font-size:11px;padding:3px 8px;border-radius:6px;display:inline-block;margin-top:4px}
+    .badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .badge-orig{background:#2a2a2a;color:#ffd21a;font-size:11px;padding:3px 8px;border-radius:6px;display:inline-block}
+    .badge-stage{background:#182b20;color:#6ee7a2;border:1px solid #2b5c3f;font-size:11px;padding:3px 8px;border-radius:6px;font-weight:700}
     .btn-timer-sm{background:#353535;color:var(--yellow);font-size:12px;padding:6px 12px;margin-top:8px;border-radius:8px}
+    .prog-box{margin-top:10px;padding:11px;background:#171717;border:1px solid #353535;border-radius:12px;cursor:default}
+    .prog-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+    .prog-title{font-size:12px;font-weight:700;color:var(--yellow)}
+    .prog-controls{display:flex;gap:6px;align-items:center;margin-top:6px}
+    .prog-controls select{margin-top:0;flex:1.2;padding:7px 8px;font-size:12px}
+    .prog-controls input{margin-top:0;flex:1;padding:7px 8px;font-size:12px}
+    .btn-advance{background:#2d2810;color:var(--yellow);border:1px solid #665717;font-size:11px;padding:5px 9px;border-radius:8px}
     .recommendation-box{background:linear-gradient(135deg,#2a2408,#1a1a1a);border:1px solid #ffd21a;border-radius:16px;padding:16px;margin-bottom:20px}
     .recommendation-box b{color:var(--yellow);font-size:17px}
     .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:100;flex-direction:column;align-items:center;justify-content:center;padding:20px}
@@ -107,7 +116,17 @@
       <div class="card"><div class="row" onclick="showPage('workoutB')"><div class="tag">B</div><div class="grow"><b id="labelB">Treino B</b><div class="muted" id="countB">0 exercícios</div></div><div class="arrow">›</div></div></div>
       <div class="card"><div class="row" onclick="showPage('workoutC')"><div class="tag">C</div><div class="grow"><b id="labelC">Treino C</b><div class="muted" id="countC">0 exercícios</div></div><div class="arrow">›</div></div></div>
 
-      <div class="card" style="margin-top:20px">
+      <div class="card">
+        <b>📈 Escada de progressão (local)</b>
+        <div class="muted" style="line-height:1.45">
+          <b>1. 3-0-1:</b> base com controle na descida.<br>
+          <b>2. 3-1-1:</b> pausa de 1s no fundo sem perder o core.<br>
+          <b>3. +Carga:</b> subiu o peso? Volta para 8–12 reps e cadência natural.<br>
+          <b>4. Descarga:</b> semana mais leve para articulação e lombar.
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
         <b>⏱ Descanso Rápido (50s)</b>
         <div class="timer" id="timer">00:50</div>
         <div class="timer-controls">
@@ -182,10 +201,18 @@ const SUPABASE_URL = 'https://hvzpqehkkglftctpmbsx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_tTaVNluv0HOIcvMhLoGsQQ_UVIA-IJQ';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+const STAGES = [
+  { key: '3-0-1', label: '3-0-1 · Base', hint: 'Próximo: pausa 1s no fundo (3-1-1)' },
+  { key: '3-1-1', label: '3-1-1 · Pausa', hint: 'Próximo: subir carga e testar 8–12 reps' },
+  { key: '+Carga', label: '+Carga · Força', hint: 'Próximo: consolidar ou fazer descarga' },
+  { key: 'Descarga', label: 'Descarga · Leve', hint: 'Próximo: voltar para 3-0-1 com carga ajustada' }
+];
+
 let seconds = 50, interval = null;
 const timerEl = document.getElementById('timer'), timerBtn = document.getElementById('timerBtn');
 let nextWorkout = localStorage.getItem('nextWorkout') || 'A';
 const seriesProgress = JSON.parse(localStorage.getItem('seriesProgress') || '{}');
+const progressionState = JSON.parse(localStorage.getItem('progressionState') || '{}');
 let restInterval = null, restDeadline = 0, activeRestExercise = null, workoutAudioContext = null;
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
@@ -193,6 +220,42 @@ function getYouTubeId(url){
   if (!url) return '';
   const m = String(url).match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/);
   return m ? m[1] : '';
+}
+function getStageInfo(key){
+  return STAGES.find(s => s.key === key) || STAGES[0];
+}
+function getProg(id, defaultKg){
+  const saved = progressionState[id] || {};
+  return {
+    stage: saved.stage || '3-0-1',
+    note: saved.note !== undefined ? saved.note : `${defaultKg || 0} kg`
+  };
+}
+function saveProgression(){
+  localStorage.setItem('progressionState', JSON.stringify(progressionState));
+}
+function setStage(id, stageKey, defaultKg){
+  const cur = getProg(id, defaultKg);
+  progressionState[id] = { stage: stageKey, note: cur.note };
+  saveProgression();
+  const badge = document.getElementById('stageBadge-' + id);
+  const hint = document.getElementById('stageHint-' + id);
+  const info = getStageInfo(stageKey);
+  if (badge) badge.textContent = info.label;
+  if (hint) hint.textContent = info.hint;
+}
+function advanceStage(id, defaultKg){
+  const cur = getProg(id, defaultKg);
+  const idx = STAGES.findIndex(s => s.key === cur.stage);
+  const next = STAGES[(idx + 1) % STAGES.length];
+  const sel = document.getElementById('stageSelect-' + id);
+  if (sel) sel.value = next.key;
+  setStage(id, next.key, defaultKg);
+}
+function setProgNote(id, value, defaultKg){
+  const cur = getProg(id, defaultKg);
+  progressionState[id] = { stage: cur.stage, note: value };
+  saveProgression();
 }
 
 function renderWorkoutList(type, items){
@@ -209,6 +272,9 @@ function renderWorkoutList(type, items){
     const id = `db-${type}-${ex.id || i}`;
     const sets = Math.max(1, Number(ex.series || 3));
     const rest = Math.max(10, Number(ex.descanso_seg || 50));
+    const defaultKg = Number(ex.carga_kg || 0);
+    const prog = getProg(id, defaultKg);
+    const stageInfo = getStageInfo(prog.stage);
     const ytId = getYouTubeId(ex.youtube_url);
     const title = `${i + 1}. ${ex.nome}`;
     const desc = ex.youtube_url ? 'Execução em vídeo no YouTube.' : 'Exercício enviado pelo professor.';
@@ -219,7 +285,10 @@ function renderWorkoutList(type, items){
       ? `<img class="exercise-thumb-video" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${esc(title)}" onclick="${clickAction}">`
       : `<div class="exercise-thumb" onclick="${clickAction}">▶</div>`;
     const dots = Array.from({length: sets}, () => '<span class="set-dot"></span>').join('');
-    const badge = ytId ? `<div class="badge-orig">Vídeo no YouTube</div>` : '';
+    const badgeYt = ytId ? `<span class="badge-orig">Vídeo no YouTube</span>` : '';
+    const optionsHtml = STAGES.map(s =>
+      `<option value="${s.key}" ${s.key === prog.stage ? 'selected' : ''}>${s.label}</option>`
+    ).join('');
 
     return `
       <div class="exercise" id="${esc(id)}">
@@ -227,9 +296,25 @@ function renderWorkoutList(type, items){
         ${thumb}
         <div class="exercise-info" onclick="${clickAction}">
           <b>${esc(title)}</b>
-          <div class="muted"><b>${sets}x ${esc(ex.repeticoes || '12')} • ${esc(ex.carga_kg || 0)} kg</b></div>
-          ${badge}
+          <div class="muted"><b>${sets}x ${esc(ex.repeticoes || '12')} • ${defaultKg} kg</b></div>
+          <div class="badge-row">
+            ${badgeYt}
+            <span class="badge-stage" id="stageBadge-${esc(id)}">${esc(stageInfo.label)}</span>
+          </div>
           <div><button type="button" class="btn-timer-sm" onclick="event.stopPropagation();startGlobalTimer(${rest})">⏱ Descansar ${rest}s</button></div>
+
+          <div class="prog-box" onclick="event.stopPropagation()">
+            <div class="prog-top">
+              <span class="prog-title">Ciclo & carga real</span>
+              <button type="button" class="btn-advance" onclick="advanceStage('${esc(id)}',${defaultKg})">↗ Avançar ciclo</button>
+            </div>
+            <div class="muted" id="stageHint-${esc(id)}" style="margin-top:0">${esc(stageInfo.hint)}</div>
+            <div class="prog-controls">
+              <select id="stageSelect-${esc(id)}" onchange="setStage('${esc(id)}',this.value,${defaultKg})">${optionsHtml}</select>
+              <input type="text" value="${esc(prog.note)}" placeholder="Ex.: 11 kg" onchange="setProgNote('${esc(id)}',this.value,${defaultKg})">
+            </div>
+          </div>
+
           <div class="set-tracker" data-exercise="${esc(id)}" data-total="${sets}" data-rest="${rest}" onclick="event.stopPropagation()">
             <div class="set-tracker-top">
               <span class="set-count">Séries concluídas: <strong class="set-current">0</strong> de ${sets}</span>
@@ -253,7 +338,8 @@ async function carregarDadosSupabase(user){
   const { data: perfil } = await sb.from('perfis').select('nome,papel').eq('id', user.id).maybeSingle();
   const nome = (perfil && perfil.nome) ? perfil.nome : user.email.split('@')[0];
   document.getElementById('helloText').textContent = `Olá, ${nome}!`;
-  document.getElementById('avatarLetter').textContent = nome.trim().charAt(0).toUpperCase() || 'A';
+  const avatarEl = document.getElementById('avatarLetter');
+  if (avatarEl) avatarEl.textContent = nome.trim().charAt(0).toUpperCase() || 'A';
 
   renderWorkoutList('A', []);
   renderWorkoutList('B', []);
