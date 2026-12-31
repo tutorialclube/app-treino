@@ -159,7 +159,7 @@ async function verificarSessao(){
   await carregarFicha();
 
   }
-}
+
 
 async function carregarAlunos(){
   const { data, error } = await sb.from('perfis').select('id,nome,papel').eq('papel', 'aluno').order('nome');
