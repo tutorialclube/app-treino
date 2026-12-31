@@ -279,8 +279,8 @@ function renderWorkoutList(type, items){
     const title = `${i + 1}. ${ex.nome}`;
     const desc = ex.youtube_url ? 'Execução em vídeo no YouTube.' : 'Exercício enviado pelo professor.';
     const clickAction = ytId
-      ? `openYoutubeModal('${esc(title)}','${esc(ex.youtube_url)}','${esc(desc)}')`
-      : `openInfo('${esc(title)}','${esc(desc)}')`;
+      ? `openYoutubeModal(${jsArg(title)},${jsArg(ex.youtube_url)},${jsArg(desc)})`
+      : `openInfo(${jsArg(title)},${jsArg(desc)})`;
     const thumb = ytId
       ? `<img class="exercise-thumb-video" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${esc(title)}" onclick="${clickAction}">`
       : `<div class="exercise-thumb" onclick="${clickAction}">▶</div>`;
