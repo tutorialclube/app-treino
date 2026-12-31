@@ -221,6 +221,9 @@ function getYouTubeId(url){
   const m = String(url).match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/);
   return m ? m[1] : '';
 }
+function jsArg(value){
+  return esc(JSON.stringify(String(value ?? '')));
+}
 function getStageInfo(key){
   return STAGES.find(s => s.key === key) || STAGES[0];
 }
