@@ -340,7 +340,7 @@ async function carregarDadosSupabase(user){
   document.getElementById('userEmailInfo').textContent = user.email;
   const { data: perfil } = await sb.from('perfis').select('nome,papel').eq('id', user.id).maybeSingle();
   const nome = (perfil && perfil.nome) ? perfil.nome : user.email.split('@')[0];
-  document.getElementById('helloText').textContent = `Olá, ${nome}!`;
+  document.getElementById('helloText').textContent = `Olá, aluno(a)!`;
   const avatarEl = document.getElementById('avatarLetter');
   if (avatarEl) avatarEl.textContent = nome.trim().charAt(0).toUpperCase() || 'A';
 
