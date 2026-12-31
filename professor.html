@@ -167,27 +167,25 @@ async function carregarAlunos(){
   if (error){ sel.innerHTML = '<option value="">Erro ao carregar alunos</option>'; return; }
   sel.innerHTML = (data || []).map(a => `<option value="${esc(a.id)}">${esc(a.nome || a.id)}</option>`).join('');
 }
+async function garantirFicha(alunoId, letra) {
+  const { data: linhas, error } = await sb
+    .from('fichas')
+    .select('id,codigo')
+    .eq('aluno_id', alunoId);
 
-async function garantirFicha(alunoId, letra){
-  const { data: linhas, error: errSel } = await sb.from('fichas').select('*').eq('aluno_id', alunoId);
-  if (errSel) throw new Error('SELECT fichas: ' + errSel.message);
+  if (error) throw new Error('SELECT fichas: ' + error.message);
 
-  const encontrada = (linhas || []).find(f => String(f.codigo || f.letra || f.titulo || f.nome || '').toUpperCase().includes(letra));
+  const encontrada = (linhas || []).find(f => f.codigo === letra);
   if (encontrada) return encontrada.id;
 
-  const tentativas = [
-    { aluno_id: alunoId, codigo: letra },
-    { aluno_id: alunoId, codigo: letra, titulo: 'Treino ' + letra },
-    { aluno_id: alunoId, codigo: letra, nome: 'Treino ' + letra }
-  ];
+  const { data, error: insertError } = await sb
+    .from('fichas')
+    .insert({ aluno_id: alunoId, codigo: letra })
+    .select('id')
+    .single();
 
-  let ultimoErro = '';
-  for (const body of tentativas){
-    const { data, error } = await sb.from('fichas').insert(body).select('id').single();
-    if (!error && data) return data.id;
-    ultimoErro = error ? error.message : 'erro desconhecido';
-  }
-  throw new Error('INSERT fichas: ' + ultimoErro);
+  if (insertError) throw new Error('INSERT fichas: ' + insertError.message);
+  return data.id;
 }
 async function carregarFicha(){
   const alunoId = document.getElementById('alunoSelect').value;
