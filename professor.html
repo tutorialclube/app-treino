@@ -121,13 +121,43 @@ async function sair(){
 
 async function verificarSessao(){
   const { data: { session } } = await sb.auth.getSession();
-  const logged = !!session;
-  document.getElementById('loginBox').classList.toggle('hidden', logged);
-  document.getElementById('painelBox').classList.toggle('hidden', !logged);
-  document.getElementById('btnSair').classList.toggle('hidden', !logged);
-  if (logged){
-    await carregarAlunos();
-    await carregarFicha();
+
+  const loginBox = document.getElementById('loginBox');
+  const painelBox = document.getElementById('painelBox');
+  const btnSair = document.getElementById('btnSair');
+  const loginMsg = document.getElementById('loginMsg');
+
+  if (!session) {
+    loginBox.classList.remove('hidden');
+    painelBox.classList.add('hidden');
+    btnSair.classList.add('hidden');
+    return;
+  }
+
+  const { data: perfil, error } = await sb
+    .from('perfis')
+    .select('papel')
+    .eq('id', session.user.id)
+    .maybeSingle();
+
+  if (error || perfil?.papel !== 'professor') {
+    await sb.auth.signOut();
+    loginBox.classList.remove('hidden');
+    painelBox.classList.add('hidden');
+    btnSair.classList.add('hidden');
+    loginMsg.textContent = error
+      ? 'Não foi possível validar o perfil.'
+      : 'Acesso restrito a professores.';
+    return;
+  }
+
+  loginBox.classList.add('hidden');
+  painelBox.classList.remove('hidden');
+  btnSair.classList.remove('hidden');
+
+  await carregarAlunos();
+  await carregarFicha();
+
   }
 }
 
