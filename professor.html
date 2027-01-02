@@ -71,6 +71,33 @@
             <option value="B">Ficha B</option>
             <option value="C">Ficha C</option>
           </select>
+          <div id="editarModal" class="modal-backdrop hidden">
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tituloEditar">
+    <h2 id="tituloEditar" style="margin-top:0">Editar exercício</h2>
+
+    <form onsubmit="salvarEdicao(event)">
+      <label for="editNome">Nome do exercício</label>
+      <input id="editNome" required>
+
+      <div class="grid">
+        <div><label for="editSeries">Séries</label><input id="editSeries" type="number" min="1"></div>
+        <div><label for="editReps">Repetições</label><input id="editReps"></div>
+        <div><label for="editCarga">Carga (kg)</label><input id="editCarga" type="number" step="0.5"></div>
+        <div><label for="editDescanso">Descanso (seg)</label><input id="editDescanso" type="number" min="10"></div>
+      </div>
+
+      <label for="editYoutube">Link do YouTube</label>
+      <input id="editYoutube" type="url" placeholder="https://youtu.be/...">
+
+      <label for="editVideo">Link do vídeo</label>
+      <input id="editVideo" type="url" placeholder="https://...">
+
+      <div class="msg" id="editMsg"></div>
+      <button type="submit">Salvar alterações</button>
+      <button type="button" class="secondary" onclick="fecharEdicao()">Cancelar</button>
+    </form>
+  </section>
+</div>
         </div>
       </div>
       <button type="button" class="secondary" onclick="carregarFicha()">Carregar</button>
