@@ -255,6 +255,71 @@ async function carregarFicha(){
   `).join('');
 }
 
+async function editarExercicio(id){
+  exercicioEditandoId = id;
+
+  const modal = document.getElementById('editarModal');
+  const msg = document.getElementById('editMsg');
+  msg.textContent = 'Carregando exercício...';
+  modal.classList.remove('hidden');
+
+  const { data: ex, error } = await sb
+    .from('exercicios')
+    .select('id,nome,series,repeticoes,carga_kg,descanso_seg,youtube_url,video_url')
+    .eq('id', id)
+    .single();
+
+  if (error){
+    msg.textContent = 'Erro ao carregar: ' + error.message;
+    return;
+  }
+
+  document.getElementById('editNome').value = ex.nome || '';
+  document.getElementById('editSeries').value = ex.series ?? 3;
+  document.getElementById('editReps').value = ex.repeticoes || '';
+  document.getElementById('editCarga').value = ex.carga_kg ?? 0;
+  document.getElementById('editDescanso').value = ex.descanso_seg ?? 50;
+  document.getElementById('editYoutube').value = ex.youtube_url || '';
+  document.getElementById('editVideo').value = ex.video_url || '';
+  msg.textContent = '';
+}
+
+function fecharEdicao(){
+  document.getElementById('editarModal').classList.add('hidden');
+  document.getElementById('editMsg').textContent = '';
+  exercicioEditandoId = null;
+}
+
+async function salvarEdicao(e){
+  e.preventDefault();
+
+  if (!exercicioEditandoId) return;
+
+  const msg = document.getElementById('editMsg');
+  msg.textContent = 'Salvando...';
+
+  const { error } = await sb
+    .from('exercicios')
+    .update({
+      nome: document.getElementById('editNome').value.trim(),
+      series: Number(document.getElementById('editSeries').value || 3),
+      repeticoes: document.getElementById('editReps').value.trim(),
+      carga_kg: Number(document.getElementById('editCarga').value || 0),
+      descanso_seg: Number(document.getElementById('editDescanso').value || 50),
+      youtube_url: document.getElementById('editYoutube').value.trim() || null,
+      video_url: document.getElementById('editVideo').value.trim() || null
+    })
+    .eq('id', exercicioEditandoId);
+
+  if (error){
+    msg.textContent = 'Erro ao salvar: ' + error.message;
+    return;
+  }
+
+  fecharEdicao();
+  await carregarFicha();
+}
+  
 async function salvarExercicio(e){
   e.preventDefault();
   const msg = document.getElementById('saveMsg');
