@@ -383,13 +383,36 @@ async function sair(){
   await verificarSessao();
 }
 
-async function verificarSessao(){
+async function verificarSessao() {
   const { data: { session } } = await sb.auth.getSession();
+
+  if (session) {
+    const { data: pedido, error } = await sb
+      .from('solicitacoes_professor')
+      .select('id')
+      .eq('auth_user_id', session.user.id)
+      .eq('status', 'pendente')
+      .limit(1)
+      .maybeSingle();
+
+    if (!error && pedido) {
+      await sb.auth.signOut();
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('appBox').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('btnSair').classList.add('hidden');
+      document.getElementById('loginErr').textContent =
+        'Sua solicitação de professor ainda está pendente de aprovação.';
+      return;
+    
+}
+
   const logged = !!session;
   document.getElementById('loginBox').classList.toggle('hidden', logged);
   document.getElementById('appBox').classList.toggle('hidden', !logged);
   document.getElementById('bottomNav').classList.toggle('hidden', !logged);
   document.getElementById('btnSair').classList.toggle('hidden', !logged);
+
   if (logged) await carregarDadosSupabase(session.user);
 }
 
