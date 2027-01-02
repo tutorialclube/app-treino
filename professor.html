@@ -132,6 +132,7 @@
 const SUPABASE_URL = 'https://hvzpqehkkglftctpmbsx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_tTaVNluv0HOIcvMhLoGsQQ_UVIA-IJQ';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let exercicioEditandoId = null;
 let fichaAtualId = null;
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
