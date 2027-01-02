@@ -246,7 +246,10 @@ async function carregarFicha(){
         <div class="muted">${ex.series || 3}x ${esc(ex.repeticoes || '')} • ${ex.carga_kg || 0} kg • ${ex.descanso_seg || 50}s</div>
         ${ex.youtube_url ? `<div class="muted">${esc(ex.youtube_url)}</div>` : ''}
       </div>
-      <button type="button" class="danger" onclick="excluirExercicio('${esc(ex.id)}')">Excluir</button>
+      <div class="ex-actions">
+  <button type="button" class="edit" onclick="editarExercicio('${esc(ex.id)}')">Editar</button>
+  <button type="button" class="danger" onclick="excluirExercicio('${esc(ex.id)}')">Excluir</button>
+</div>
     </div>
   `).join('');
 }
