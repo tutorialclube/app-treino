@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Solicitação de cadastro de professor.">
+  <title>Cadastro de professor · Meu Treino</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #101010;
+      --panel: #202020;
+      --yellow: #ffd21a;
+      --muted: #aaa;
+      --white: #f7f7f7;
+      --green: #2ecc71;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font: 16px Arial, sans-serif;
+    }
+    .app {
+      max-width: 520px;
+      margin: auto;
+      min-height: 100vh;
+      padding: 22px 18px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 0 24px;
+    }
+    .brand {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .brand span { color: var(--yellow); }
+    .card {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 17px;
+      border: 1px solid #303030;
+    }
+    h2 { font-size: 20px; margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #3b3b3b;
+      background: #161616;
+      color: var(--white);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: var(--yellow);
+      color: #171717;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    .back {
+      display: inline-block;
+      margin-top: 14px;
+      color: var(--yellow);
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .message {
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 18px;
+    }
+    .message.error { color: #ff6b6b; }
+    .message.success { color: var(--green); }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">meu<span>treino</span></div>
+    </header>
+
+    <section class="card">
+      <h2>Cadastro de professor</h2>
+      <div class="muted">
+        Envie sua solicitação. O acesso de professor será liberado após aprovação.
+      </div>
+
+      <form id="cadastroForm">
+        <label for="nome">Nome completo</label>
+        <input id="nome" type="text" autocomplete="name" required maxlength="120">
+
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="email" required>
+
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="new-password"
+               minlength="8" required>
+
+        <label for="confirmarSenha">Confirme a senha</label>
+        <input id="confirmarSenha" type="password" autocomplete="new-password"
+               minlength="8" required>
+
+        <button id="btnCadastrar" type="submit">Enviar solicitação</button>
+        <div id="mensagem" class="message" aria-live="polite"></div>
+      </form>
+
+      <a class="back" href="index.html">← Voltar para entrar</a>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://hvzpqehkkglftctpmbsx.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_tTaVNluv0HOIcvMhLoGsQQ_UVIA-IJQ';
+    const sb = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const form = document.getElementById('cadastroForm');
+    const button = document.getElementById('btnCadastrar');
+    const message = document.getElementById('mensagem');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = '';
+      message.className = 'message';
+
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const senha = document.getElementById('senha').value;
+      const confirmarSenha = document.getElementById('confirmarSenha').value;
+
+      if (senha !== confirmarSenha) {
+        message.textContent = 'As senhas não conferem.';
+        message.classList.add('error');
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = 'Enviando...';
+
+      try {
+        const { data, error } = await sb.auth.signUp({ email, password: senha });
+        if (error) throw error;
+
+        const userId = data.user?.id;
+        if (!userId) {
+          throw new Error('Não foi possível associar a solicitação à conta criada.');
+        }
+
+        const { error: requestError } = await sb
+          .from('solicitacoes_professor')
+          .insert({
+            nome,
+            email,
+            auth_user_id: userId
+          });
+
+        if (requestError) throw requestError;
+
+        if (data.session) {
+          await sb.auth.signOut();
+        }
+
+        form.reset();
+        message.textContent =
+          'Solicitação enviada! Confirme seu e-mail, se solicitado. ' +
+          'O acesso de professor depende da aprovação.';
+        message.classList.add('success');
+      } catch (error) {
+        message.textContent = error?.message || 'Não foi possível enviar a solicitação.';
+        message.classList.add('error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Enviar solicitação';
+      }
+    });
+  </script>
+</body>
+</html>
